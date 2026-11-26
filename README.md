@@ -4,6 +4,10 @@
 
 [Download the latest Syenar fork release](https://github.com/Syenar/megabasterd/releases/latest) · [Browse all releases](https://github.com/Syenar/megabasterd/releases) · [View the original Tonikelope project](https://github.com/tonikelope/megabasterd)
 
+![MegaBasterd Syenar fork main page](megabasterd-syenar-fork.png)
+
+The fork preview shows the `START` and `COPY LINKS` actions, the direct Settings gear beside `DEBUG`, the `8.62 (Syenar fork)` identity, and the original-creator credit.
+
 ## What this fork adds
 
 - **Direct main-page actions.** The `START` tab opens the New download flow, and `COPY LINKS` opens the existing copy-links action. Both are one click away in the main tab strip. Separate New download and New upload buttons are also available in their transfer panes.
@@ -16,10 +20,10 @@ The `START` and `COPY LINKS` tabs are Syenar fork additions to the main page. Th
 
 ## Download and run
 
-Download `MegaBasterd-8.61-settings.5-jar-with-dependencies.jar` from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). It includes its Java dependencies and runs with Java 8 or later:
+Download `MegaBasterd-8.62-jar-with-dependencies.jar` from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). It includes its Java dependencies and runs with Java 8 or later:
 
 ```text
-java -jar MegaBasterd-8.61-settings.5-jar-with-dependencies.jar
+java -jar MegaBasterd-8.62-jar-with-dependencies.jar
 ```
 
 The release includes a SHA-256 checksum. Source code for each release is available in its tag and GitHub source archives.
@@ -48,7 +52,7 @@ MegaBasterd Syenar fork, Tonikelope MegaBasterd fork, MEGA downloader for Window
 <p align="center"><a href="https://github.com/tonikelope/megabasterd/issues/397"><b>Would you like to help by translating MegaBasterd into your favorite language?</b></a></p>
 
 
-![Screnshot](/src/main/resources/images/mbasterd_screen.png)
+![MegaBasterd Syenar fork screenshot](megabasterd-syenar-fork.png)
 
 
 
@@ -60,3 +64,4 @@ MegaBasterd Syenar fork, Tonikelope MegaBasterd fork, MEGA downloader for Window
 <p align="center"><a href="https://github.com/tonikelope/megabasterd/issues/385#issuecomment-1019215670">BONUS: Why the f*ck has MegaBasterd stopped downloading?</a></p>
 
 <p align="center"><b>IMPORTANT:</b> You are not authorized to use MegaBasterd in any way that violates <a href="https://mega.io/es/terms"><b>MEGA's terms of use</b></a>.</p>
+

@@ -40,7 +40,7 @@ public class SqliteSingleton {
 
     private SqliteSingleton() {
 
-        File database_path = new File(MainPanel.MEGABASTERD_HOME_DIR + "/.megabasterd" + MainPanel.VERSION);
+        File database_path = new File(MainPanel.MEGABASTERD_HOME_DIR + "/.megabasterd" + MainPanel.PROFILE_VERSION);
 
         database_path.mkdirs();
     }
@@ -62,7 +62,7 @@ public class SqliteSingleton {
                         }
                     }
 
-                    _real_conn = DriverManager.getConnection("jdbc:sqlite:" + MainPanel.MEGABASTERD_HOME_DIR + "/.megabasterd" + MainPanel.VERSION + "/" + SQLITE_FILE + "?journal_mode=WAL&synchronous=OFF&journal_size_limit=500");
+                    _real_conn = DriverManager.getConnection("jdbc:sqlite:" + MainPanel.MEGABASTERD_HOME_DIR + "/.megabasterd" + MainPanel.PROFILE_VERSION + "/" + SQLITE_FILE + "?journal_mode=WAL&synchronous=OFF&journal_size_limit=500");
 
                     _proxy_conn = _wrap(_real_conn);
                 }
@@ -126,3 +126,4 @@ public class SqliteSingleton {
     }
 
 }
+

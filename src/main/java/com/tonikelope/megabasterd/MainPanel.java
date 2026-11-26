@@ -66,9 +66,11 @@ import javax.swing.UIManager;
  */
 public final class MainPanel {
 
-    // Keep the existing fork profile directory when publishing a maintenance release.
-    public static final String VERSION = "8.61-settings.1";
-    public static final String RELEASE_VERSION = "8.61-settings.5";
+    // Numeric application version; keep PROFILE_VERSION stable to preserve user data.
+    public static final String VERSION = "8.62";
+    // Keep this stable across releases so upgrades reuse the same settings and queue.
+    public static final String PROFILE_VERSION = "8.61-settings.1";
+    public static final String RELEASE_VERSION = "8.62";
     public static final boolean FORCE_SMART_PROXY = false; //TRUE FOR DEBUGING SMART PROXY
     public static final int THROTTLE_SLICE_SIZE = 16 * 1024;
     public static final int DEFAULT_BYTE_BUFFER_SIZE = 16 * 1024;
@@ -1511,7 +1513,7 @@ public final class MainPanel {
                     Logger.getLogger(MainPanel.class.getName()).log(Level.WARNING, "SqliteSingleton shutdown: {0}", ex.getMessage());
                 }
 
-                File db_file = new File(MainPanel.MEGABASTERD_HOME_DIR + "/.megabasterd" + MainPanel.VERSION + "/" + SqliteSingleton.SQLITE_FILE);
+                File db_file = new File(MainPanel.MEGABASTERD_HOME_DIR + "/.megabasterd" + MainPanel.PROFILE_VERSION + "/" + SqliteSingleton.SQLITE_FILE);
 
                 db_file.delete();
 
@@ -1539,122 +1541,121 @@ public final class MainPanel {
     }
 
     private void _check_old_version() {
+        File profile_dir = new File(MainPanel.MEGABASTERD_HOME_DIR + "/.megabasterd" + MainPanel.PROFILE_VERSION);
+        File marker = new File(profile_dir, ".old_version_check_v2");
+        if (marker.exists()) {
+            return;
+        }
 
         try {
+            String old_version = null;
+            File old_profile = null;
+            File old_backups_dir = new File(MainPanel.MEGABASTERD_HOME_DIR, ".megabasterd_old_backups");
+            if (!old_backups_dir.exists() && !old_backups_dir.mkdirs()) {
+                throw new IOException("Could not create profile backup directory: " + old_backups_dir);
+            }
 
-            if (!new File(MainPanel.MEGABASTERD_HOME_DIR + "/.megabasterd" + MainPanel.VERSION + "/.old_version_check").exists()) {
+            File directory = new File(MainPanel.MEGABASTERD_HOME_DIR);
+            File[] profiles = directory.listFiles();
+            if (profiles == null) {
+                throw new IOException("Could not read profile directory: " + directory);
+            }
 
-                new File(MainPanel.MEGABASTERD_HOME_DIR + "/.megabasterd" + MainPanel.VERSION + "/.old_version_check").createNewFile();
-
-                File directory = new File(MainPanel.MEGABASTERD_HOME_DIR);
-
-                String version_major = findFirstRegex("([0-9]+)\\.[0-9]+$", VERSION, 1);
-
-                String version_minor = findFirstRegex("[0-9]+\\.([0-9]+)$", VERSION, 1);
-
-                String old_version_major = "0";
-
-                String old_version_minor = "0";
-
-                String old_version = "0.0";
-
-                File old_backups_dir = new File(MainPanel.MEGABASTERD_HOME_DIR + "/.megabasterd_old_backups");
-
-                if (!old_backups_dir.exists()) {
-                    old_backups_dir.mkdir();
-                }
-
-                for (File file : directory.listFiles()) {
-
-                    try {
-                        if (file.isDirectory() && file.canRead() && file.getName().startsWith(".megabasterd") && !file.getName().endsWith("backups")) {
-
-                            String current_dir_version = MiscTools.findFirstRegex("[0-9.]+$", file.getName(), 0);
-
-                            if (current_dir_version != null && !current_dir_version.equals(VERSION)) {
-
-                                old_version_major = findFirstRegex("([0-9]+)\\.[0-9]+$", old_version, 1);
-                                old_version_minor = findFirstRegex("[0-9]+\\.([0-9]+)$", old_version, 1);
-
-                                String current_dir_major = findFirstRegex("([0-9]+)\\.[0-9]+$", current_dir_version, 1);
-                                String current_dir_minor = findFirstRegex("[0-9]+\\.([0-9]+)$", current_dir_version, 1);
-
-                                if (Integer.parseInt(current_dir_major) > Integer.parseInt(old_version_major) || (Integer.parseInt(current_dir_major) == Integer.parseInt(old_version_major) && Integer.parseInt(current_dir_minor) > Integer.parseInt(old_version_minor))) {
-                                    old_version = current_dir_version;
-                                    old_version_major = current_dir_major;
-                                    old_version_minor = current_dir_minor;
-                                }
-
-                                Files.move(Paths.get(file.getAbsolutePath()), Paths.get(old_backups_dir.getAbsolutePath() + "/" + file.getName()), StandardCopyOption.REPLACE_EXISTING);
-                            }
-
-                        }
-                    } catch (Exception e) {
-                    }
-
-                }
-
-                if (!old_version.equals("0.0") && (Integer.parseInt(version_major) > Integer.parseInt(old_version_major) || (Integer.parseInt(version_major) == Integer.parseInt(old_version_major) && Integer.parseInt(version_minor) > Integer.parseInt(old_version_minor)))) {
-                    Object[] options = {"No",
-                        LabelTranslatorSingleton.getInstance().translate("Yes")};
-
-                    int n = showOptionDialog(getView(),
-                            I18n.tr("older_version_import_prompt", old_version),
-                            LabelTranslatorSingleton.getInstance().translate("Warning!"), YES_NO_CANCEL_OPTION, JOptionPane.INFORMATION_MESSAGE,
-                            null,
-                            options,
-                            options[0]);
-
-                    if (n == 1) {
-                        // The MB boot path has already opened the new (empty)
-                        // megabasterd.db dozens of times via DBTools, so a WAL
-                        // and -shm sidecar exist next to it. Naively copying
-                        // just the .db file leaves those sidecars in place,
-                        // and on next boot SQLite may replay the empty-DB WAL
-                        // on top of the imported DB and silently discard the
-                        // import. Worse, on Windows the open connection can
-                        // also block the REPLACE_EXISTING copy itself, and
-                        // the resulting IOException used to be swallowed
-                        // without telling the user.
-                        Path source_db = Paths.get(MainPanel.MEGABASTERD_HOME_DIR + "/.megabasterd_old_backups/.megabasterd" + old_version + "/" + SqliteSingleton.SQLITE_FILE);
-                        Path new_dir = Paths.get(MainPanel.MEGABASTERD_HOME_DIR + "/.megabasterd" + MainPanel.VERSION);
-                        Path target_db = new_dir.resolve(SqliteSingleton.SQLITE_FILE);
-                        Path target_wal = new_dir.resolve(SqliteSingleton.SQLITE_FILE + "-wal");
-                        Path target_shm = new_dir.resolve(SqliteSingleton.SQLITE_FILE + "-shm");
-
+            // Move only exact numeric profile names. In particular, never treat the
+            // suffixed Syenar profile name as a numeric version or move the active DB.
+            for (File profile : profiles) {
+                String profile_version = parseProfileVersion(profile.getName());
+                if (profile.isDirectory() && profile.canRead() && profile_version != null
+                        && !profile.equals(profile_dir)) {
+                    Path backup = old_backups_dir.toPath().resolve(profile.getName());
+                    if (!Files.exists(backup)) {
                         try {
-                            // Checkpoint + close the open connection to the
-                            // empty DB so the file is unlocked (Windows) and
-                            // the WAL has nothing live in it.
-                            SqliteSingleton.getInstance().shutdown();
-
-                            // Belt-and-braces: drop the now-orphaned WAL/-shm
-                            // so SQLite cannot try to replay them on the
-                            // imported DB at next boot.
-                            Files.deleteIfExists(target_wal);
-                            Files.deleteIfExists(target_shm);
-
-                            Files.copy(source_db, target_db, StandardCopyOption.REPLACE_EXISTING);
-
-                        } catch (IOException copy_ex) {
-                            Logger.getLogger(MainPanel.class.getName()).log(Level.SEVERE, "Settings import failed: {0}", copy_ex.getMessage());
-                            JOptionPane.showMessageDialog(getView(),
-                                    LabelTranslatorSingleton.getInstance().translate("Could not import the previous-version settings.") + "\n\n" + copy_ex.getMessage(),
-                                    LabelTranslatorSingleton.getInstance().translate("Import failed"), JOptionPane.ERROR_MESSAGE);
-                            return;
+                            Files.move(profile.toPath(), backup);
+                            profile = backup.toFile();
+                        } catch (IOException move_ex) {
+                            Logger.getLogger(MainPanel.class.getName()).log(Level.WARNING,
+                                    "Could not move old profile into the backup directory", move_ex);
                         }
-
-                        JOptionPane.showMessageDialog(getView(), LabelTranslatorSingleton.getInstance().translate("MegaBasterd will restart"), LabelTranslatorSingleton.getInstance().translate("Restart required"), JOptionPane.WARNING_MESSAGE);
-
-                        restartApplication();
+                    }
+                    Path profile_db = profile.toPath().resolve(SqliteSingleton.SQLITE_FILE);
+                    if (compareNumericVersions(profile_version, VERSION) <= 0
+                            && Files.isRegularFile(profile_db)
+                            && (old_version == null || compareNumericVersions(profile_version, old_version) > 0)) {
+                        old_version = profile_version;
+                        old_profile = profile;
                     }
                 }
             }
 
-        } catch (IOException ex) {
-            Logger.getLogger(MainPanel.class.getName()).log(Level.SEVERE, ex.getMessage());
-        }
+            File[] backups = old_backups_dir.listFiles();
+            if (backups == null) {
+                throw new IOException("Could not read profile backups: " + old_backups_dir);
+            }
+            for (File backup : backups) {
+                String candidate = backup.isDirectory() ? parseProfileVersion(backup.getName()) : null;
+                if (candidate != null && compareNumericVersions(candidate, VERSION) <= 0
+                        && Files.isRegularFile(backup.toPath().resolve(SqliteSingleton.SQLITE_FILE))
+                        && (old_version == null || compareNumericVersions(candidate, old_version) > 0)) {
+                    old_version = candidate;
+                    old_profile = backup;
+                }
+            }
 
+            if (old_version != null) {
+                Object[] options = {"No", LabelTranslatorSingleton.getInstance().translate("Yes")};
+                int answer = showOptionDialog(getView(),
+                        I18n.tr("older_version_import_prompt", old_version),
+                        LabelTranslatorSingleton.getInstance().translate("Warning!"), YES_NO_CANCEL_OPTION,
+                        JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
+
+                if (answer == 1) {
+                    Path source_db = old_profile.toPath().resolve(SqliteSingleton.SQLITE_FILE);
+                    Path target_db = profile_dir.toPath().resolve(SqliteSingleton.SQLITE_FILE);
+                    Path target_wal = profile_dir.toPath().resolve(SqliteSingleton.SQLITE_FILE + "-wal");
+                    Path target_shm = profile_dir.toPath().resolve(SqliteSingleton.SQLITE_FILE + "-shm");
+
+                    if (!Files.isRegularFile(source_db)) {
+                        throw new IOException("The previous profile database was not found: " + source_db);
+                    }
+
+                    try {
+                        SqliteSingleton.getInstance().shutdown();
+                        Files.deleteIfExists(target_wal);
+                        Files.deleteIfExists(target_shm);
+                        Files.copy(source_db, target_db, StandardCopyOption.REPLACE_EXISTING);
+                    } catch (IOException copy_ex) {
+                        Logger.getLogger(MainPanel.class.getName()).log(Level.SEVERE, "Settings import failed", copy_ex);
+                        JOptionPane.showMessageDialog(getView(),
+                                LabelTranslatorSingleton.getInstance().translate("Could not import the previous-version settings.") + "\n\n" + copy_ex.getMessage(),
+                                LabelTranslatorSingleton.getInstance().translate("Import failed"), JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+
+                    Files.createFile(marker.toPath());
+                    JOptionPane.showMessageDialog(getView(), LabelTranslatorSingleton.getInstance().translate("MegaBasterd will restart"),
+                            LabelTranslatorSingleton.getInstance().translate("Restart required"), JOptionPane.WARNING_MESSAGE);
+                    restartApplication();
+                    return;
+                }
+            }
+
+            Files.createFile(marker.toPath());
+        } catch (IOException ex) {
+            Logger.getLogger(MainPanel.class.getName()).log(Level.SEVERE, "Profile migration check failed", ex);
+        }
+    }
+
+    private static String parseProfileVersion(String profile_name) {
+        return findFirstRegex("^\\.megabasterd([0-9]+\\.[0-9]+)$", profile_name, 1);
+    }
+
+    private static int compareNumericVersions(String left, String right) {
+        String left_major = findFirstRegex("^([0-9]+)\\.[0-9]+$", left, 1);
+        String left_minor = findFirstRegex("^[0-9]+\\.([0-9]+)$", left, 1);
+        String right_major = findFirstRegex("^([0-9]+)\\.[0-9]+$", right, 1);
+        String right_minor = findFirstRegex("^[0-9]+\\.([0-9]+)$", right, 1);
+        int major_compare = Integer.compare(Integer.parseInt(left_major), Integer.parseInt(right_major));
+        return major_compare != 0 ? major_compare : Integer.compare(Integer.parseInt(left_minor), Integer.parseInt(right_minor));
     }
 
     public void byebye(boolean restart) {
@@ -1918,7 +1919,7 @@ public final class MainPanel {
         // pattern and is immune to "some other process already bound
         // port 1338" (see GH #717).
         try {
-            File lock_file = new File(MEGABASTERD_HOME_DIR + "/.megabasterd" + VERSION + "/.megabasterd.lock");
+            File lock_file = new File(MEGABASTERD_HOME_DIR + "/.megabasterd" + PROFILE_VERSION + "/.megabasterd.lock");
             lock_file.getParentFile().mkdirs();
             _single_instance_raf = new java.io.RandomAccessFile(lock_file, "rw");
             _single_instance_lock = _single_instance_raf.getChannel().tryLock();
@@ -2336,3 +2337,4 @@ public final class MainPanel {
     }
 
 }
+

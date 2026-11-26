@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.tonikelope</groupId>
     <artifactId>MegaBasterd</artifactId>
-    <version>8.61-settings.5</version>
+    <version>8.62</version>
     <packaging>jar</packaging>
     <repositories>
         <repository>
@@ -107,3 +107,4 @@
     <name>MegaBasterd</name>
     <description>Yet another unofficial (and ugly) cross-platform MEGA downloader/uploader/streaming suite.</description>
 </project>
+

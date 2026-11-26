@@ -1677,7 +1677,7 @@ public class MiscTools {
     }
 
     private static final Pattern FORK_RELEASE_VERSION =
-            Pattern.compile("v?([0-9]+)\\.([0-9]+)-settings\\.([0-9]+)");
+            Pattern.compile("v?([0-9]+)\\.([0-9]+)(?:-settings\\.([0-9]+))?");
 
     public static String checkNewVersion(String url) throws IOException {
         URL releaseUrl = new URL(url);
@@ -1720,8 +1720,10 @@ public class MiscTools {
             throw new IOException("Unrecognized fork release version");
         }
         for (int part = 1; part <= 3; part++) {
-            int comparison = new java.math.BigInteger(available.group(part))
-                    .compareTo(new java.math.BigInteger(current.group(part)));
+            String availablePart = available.group(part);
+            String currentPart = current.group(part);
+            int comparison = new java.math.BigInteger(availablePart == null ? "0" : availablePart)
+                    .compareTo(new java.math.BigInteger(currentPart == null ? "0" : currentPart));
             if (comparison != 0) {
                 return comparison > 0 ? tag.substring(tag.startsWith("v") ? 1 : 0) : null;
             }
@@ -2081,3 +2083,4 @@ public class MiscTools {
     }
 
 }
+
