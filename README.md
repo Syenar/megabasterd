@@ -4,9 +4,9 @@
 
 [Download the latest Syenar fork release](https://github.com/Syenar/megabasterd/releases/latest) · [Browse all releases](https://github.com/Syenar/megabasterd/releases) · [View the original Tonikelope project](https://github.com/tonikelope/megabasterd)
 
-![MegaBasterd Syenar fork main page](megabasterd-syenar-fork.png)
+![MegaBasterd 8.63 Syenar fork on Windows with New (+) between Uploads and COPY LINKS](megabasterd-syenar-fork.png)
 
-The 8.62 preview shows the former `START` and `COPY LINKS` actions, the direct Settings gear beside `DEBUG`, the `8.62 (Syenar fork)` identity, and the original-creator credit.
+In 8.63, **New (+)** opens a download from the former START position between **Uploads** and **COPY LINKS**.
 
 ## What this fork adds
 
