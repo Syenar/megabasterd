@@ -18,7 +18,7 @@ public final class SettingsShortcutSmoke {
             tabs = new JTabbedPane();
             tabs.setFont(new Font("Dialog", Font.BOLD, 24));
             tabs.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
-            for (String label : new String[]{"Downloads", "Uploads", "START", "COPY LINKS", "DEBUG"}) {
+            for (String label : new String[]{"Downloads", "Uploads", "New", "COPY LINKS", "DEBUG"}) {
                 tabs.addTab(label, new JPanel());
             }
             tabs.setSelectedIndex(1);
