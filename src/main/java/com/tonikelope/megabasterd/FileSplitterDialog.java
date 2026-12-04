@@ -55,6 +55,7 @@ public class FileSplitterDialog extends javax.swing.JDialog {
 
         MiscTools.GUIRunAndWait(() -> {
             initComponents();
+            getRootPane().setDefaultButton(split_button);
 
             updateFonts(this, GUI_FONT, _main_panel.getZoom_factor());
 

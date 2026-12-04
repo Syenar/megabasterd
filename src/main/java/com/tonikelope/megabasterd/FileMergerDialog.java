@@ -58,6 +58,7 @@ public class FileMergerDialog extends javax.swing.JDialog {
 
         MiscTools.GUIRunAndWait(() -> {
             initComponents();
+            getRootPane().setDefaultButton(merge_button);
             updateFonts(this, GUI_FONT, _main_panel.getZoom_factor());
             translateLabels(this);
             jProgressBar2.setMinimum(0);

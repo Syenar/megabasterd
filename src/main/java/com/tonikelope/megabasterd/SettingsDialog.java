@@ -197,6 +197,7 @@ public class SettingsDialog extends javax.swing.JDialog {
         MiscTools.GUIRunAndWait(() -> {
 
             initComponents();
+            getRootPane().setDefaultButton(save_button);
 
             updateFonts(this, GUI_FONT, _main_panel.getZoom_factor());
 
@@ -497,7 +498,7 @@ public class SettingsDialog extends javax.swing.JDialog {
 
             clipboardspy_checkbox.setSelected(monitor_clipboard);
 
-            always_reload_mega_folders_checkbox.setSelected(always_reload_mega_folders);
+            ask_folder_cache_checkbox.setSelected(!always_reload_mega_folders);
 
             auto_download_folders_checkbox.setSelected(auto_download_folders);
 
@@ -1087,7 +1088,7 @@ public class SettingsDialog extends javax.swing.JDialog {
         megacrypter_reverse_port_spinner = new javax.swing.JSpinner();
         down_dir_label = new javax.swing.JLabel();
         clipboardspy_checkbox = new javax.swing.JCheckBox();
-        always_reload_mega_folders_checkbox = new javax.swing.JCheckBox();
+        ask_folder_cache_checkbox = new javax.swing.JCheckBox();
         auto_download_folders_checkbox = new javax.swing.JCheckBox();
         smart_proxy_settings = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
@@ -1343,8 +1344,8 @@ public class SettingsDialog extends javax.swing.JDialog {
         clipboardspy_checkbox.setFont(new java.awt.Font("Dialog", 1, 18)); // NOI18N
         clipboardspy_checkbox.setText("Monitor clipboard looking for new links");
 
-        always_reload_mega_folders_checkbox.setFont(new java.awt.Font("Dialog", 1, 18)); // NOI18N
-        always_reload_mega_folders_checkbox.setText("Always reload MEGA folders instead of using cached folder data");
+        ask_folder_cache_checkbox.setFont(new java.awt.Font("Dialog", 1, 18)); // NOI18N
+        ask_folder_cache_checkbox.setText("Ask before using cached folder data");
 
         auto_download_folders_checkbox.setFont(new java.awt.Font("Dialog", 1, 18)); // NOI18N
         auto_download_folders_checkbox.setText("Auto-accept folder links (skip confirmation and download everything)");
@@ -1542,7 +1543,7 @@ public class SettingsDialog extends javax.swing.JDialog {
                             .addComponent(verify_file_down_checkbox)
                             .addComponent(limit_download_speed_checkbox)
                             .addComponent(clipboardspy_checkbox)
-                            .addComponent(always_reload_mega_folders_checkbox)
+                            .addComponent(ask_folder_cache_checkbox)
                             .addComponent(auto_download_folders_checkbox)
                             .addGroup(downloads_panelLayout.createSequentialGroup()
                                 .addGap(21, 21, 21)
@@ -1590,7 +1591,7 @@ public class SettingsDialog extends javax.swing.JDialog {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(clipboardspy_checkbox)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(always_reload_mega_folders_checkbox)
+                .addComponent(ask_folder_cache_checkbox)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(auto_download_folders_checkbox)
                 .addGap(10, 10, 10)
@@ -2558,7 +2559,7 @@ public class SettingsDialog extends javax.swing.JDialog {
             settings.put("run_command_ul_finish", run_command_ul_finish_checkbox.isSelected() ? "yes" : "no");
             settings.put("run_command_ul_finish_path", run_command_ul_finish_textbox.getText());
             settings.put("clipboardspy", clipboardspy_checkbox.isSelected() ? "yes" : "no");
-            settings.put("always_reload_mega_folders", always_reload_mega_folders_checkbox.isSelected() ? "yes" : "no");
+            settings.put("always_reload_mega_folders", ask_folder_cache_checkbox.isSelected() ? "no" : "yes");
             settings.put("auto_download_folders", auto_download_folders_checkbox.isSelected() ? "yes" : "no");
             settings.put("thumbnails", thumbnail_checkbox.isSelected() ? "yes" : "no");
             settings.put("upload_log", upload_log_checkbox.isSelected() ? "yes" : "no");
@@ -3844,7 +3845,7 @@ public class SettingsDialog extends javax.swing.JDialog {
     private javax.swing.JButton add_mega_account_button;
     private javax.swing.JPanel advanced_panel;
     private javax.swing.JScrollPane advanced_scrollpane;
-    private javax.swing.JCheckBox always_reload_mega_folders_checkbox;
+    private javax.swing.JCheckBox ask_folder_cache_checkbox;
     private javax.swing.JCheckBox auto_download_folders_checkbox;
     private javax.swing.JSpinner auto_refresh_proxy_time_spinner;
     private javax.swing.JSpinner bad_proxy_time_spinner;

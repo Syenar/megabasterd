@@ -12,7 +12,6 @@ package com.tonikelope.megabasterd;
 import static com.tonikelope.megabasterd.MainPanel.*;
 import static com.tonikelope.megabasterd.MiscTools.*;
 import java.awt.Dialog;
-import java.awt.event.KeyEvent;
 import java.util.Arrays;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -72,6 +71,7 @@ public class SetMasterPasswordDialog extends javax.swing.JDialog {
         MiscTools.GUIRunAndWait(() -> {
 
             initComponents();
+            getRootPane().setDefaultButton(ok_button);
 
             updateFonts(this, GUI_FONT, main_panel.getZoom_factor());
 
@@ -107,11 +107,6 @@ public class SetMasterPasswordDialog extends javax.swing.JDialog {
         confirm_pass_textfield.setFont(new java.awt.Font("Dialog", 0, 18)); // NOI18N
         confirm_pass_textfield.setDoubleBuffered(true);
         confirm_pass_textfield.setMargin(new java.awt.Insets(2, 2, 2, 2));
-        confirm_pass_textfield.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                confirm_pass_textfieldKeyPressed(evt);
-            }
-        });
 
         confirm_pass_label.setFont(new java.awt.Font("Dialog", 1, 18)); // NOI18N
         confirm_pass_label.setText("Confirm new:");
@@ -262,14 +257,6 @@ public class SetMasterPasswordDialog extends javax.swing.JDialog {
             }
         });
     }//GEN-LAST:event_ok_buttonActionPerformed
-
-    private void confirm_pass_textfieldKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_confirm_pass_textfieldKeyPressed
-
-        if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
-
-            ok_buttonActionPerformed(null);
-        }
-    }//GEN-LAST:event_confirm_pass_textfieldKeyPressed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton cancel_button;

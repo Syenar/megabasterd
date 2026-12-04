@@ -13,7 +13,6 @@ import static com.tonikelope.megabasterd.MainPanel.*;
 import static com.tonikelope.megabasterd.MiscTools.*;
 import java.awt.Dialog;
 import java.awt.HeadlessException;
-import java.awt.event.KeyEvent;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.util.Arrays;
@@ -77,6 +76,7 @@ public class GetMasterPasswordDialog extends javax.swing.JDialog {
         _salt = salt;
         MiscTools.GUIRunAndWait(() -> {
             initComponents();
+            getRootPane().setDefaultButton(ok_button);
 
             updateFonts(this, GUI_FONT, main_panel.getZoom_factor());
 
@@ -111,11 +111,6 @@ public class GetMasterPasswordDialog extends javax.swing.JDialog {
         current_pass_textfield.setFont(new java.awt.Font("Dialog", 0, 18)); // NOI18N
         current_pass_textfield.setDoubleBuffered(true);
         current_pass_textfield.setMargin(new java.awt.Insets(2, 2, 2, 2));
-        current_pass_textfield.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                current_pass_textfieldKeyPressed(evt);
-            }
-        });
 
         cancel_button.setFont(new java.awt.Font("Dialog", 1, 18)); // NOI18N
         cancel_button.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/icons8-cancel-30.png"))); // NOI18N
@@ -251,14 +246,6 @@ public class GetMasterPasswordDialog extends javax.swing.JDialog {
         });
 
     }//GEN-LAST:event_ok_buttonActionPerformed
-
-    private void current_pass_textfieldKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_current_pass_textfieldKeyPressed
-
-        if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
-
-            ok_buttonActionPerformed(null);
-        }
-    }//GEN-LAST:event_current_pass_textfieldKeyPressed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton cancel_button;

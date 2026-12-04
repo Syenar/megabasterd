@@ -66,6 +66,7 @@ public class StreamerDialog extends javax.swing.JDialog implements ClipboardChan
         MiscTools.GUIRunAndWait(() -> {
 
             initComponents();
+            getRootPane().setDefaultButton(dance_button);
 
             updateFonts(this, GUI_FONT, _main_panel.getZoom_factor());
 

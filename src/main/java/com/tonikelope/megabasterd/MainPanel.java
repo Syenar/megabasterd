@@ -69,7 +69,7 @@ public final class MainPanel {
     // Numeric application version; keep PROFILE_VERSION stable to preserve user data.
     public static final String VERSION = "8.62";
     // Keep this stable across releases so upgrades reuse the same settings and queue.
-    public static final String PROFILE_VERSION = "8.61-settings.1";
+    public static String PROFILE_VERSION = "8.61-settings.1";
     public static final String RELEASE_VERSION = "8.62";
     public static final boolean FORCE_SMART_PROXY = false; //TRUE FOR DEBUGING SMART PROXY
     public static final int THROTTLE_SLICE_SIZE = 16 * 1024;
@@ -305,6 +305,14 @@ public final class MainPanel {
 
         if (f.exists()) {
             MEGABASTERD_HOME_DIR = f.getParentFile().getAbsolutePath();
+        }
+
+        // Earlier Windows builds used the 8.57 database. Reopen it in place
+        // so pending transfers and settings survive the launcher upgrade.
+        Path profileRoot = java.nio.file.Paths.get(MEGABASTERD_HOME_DIR);
+        if (!Files.exists(profileRoot.resolve(".megabasterd" + PROFILE_VERSION).resolve(SqliteSingleton.SQLITE_FILE))
+                && Files.isRegularFile(profileRoot.resolve(".megabasterd8.57").resolve(SqliteSingleton.SQLITE_FILE))) {
+            PROFILE_VERSION = "8.57";
         }
 
         try {
@@ -1541,6 +1549,9 @@ public final class MainPanel {
     }
 
     private void _check_old_version() {
+        if ("8.57".equals(PROFILE_VERSION)) {
+            return; // Already using the existing Windows profile.
+        }
         File profile_dir = new File(MainPanel.MEGABASTERD_HOME_DIR + "/.megabasterd" + MainPanel.PROFILE_VERSION);
         File marker = new File(profile_dir, ".old_version_check_v2");
         if (marker.exists()) {

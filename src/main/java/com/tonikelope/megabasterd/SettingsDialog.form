@@ -154,7 +154,7 @@
                                       <Component id="verify_file_down_checkbox" min="-2" max="-2" attributes="0"/>
                                       <Component id="limit_download_speed_checkbox" alignment="0" min="-2" max="-2" attributes="0"/>
                                       <Component id="clipboardspy_checkbox" alignment="0" min="-2" max="-2" attributes="0"/>
-                                      <Component id="always_reload_mega_folders_checkbox" alignment="0" min="-2" max="-2" attributes="0"/>
+                                      <Component id="ask_folder_cache_checkbox" alignment="0" min="-2" max="-2" attributes="0"/>
                                       <Component id="auto_download_folders_checkbox" alignment="0" min="-2" max="-2" attributes="0"/>
                                       <Group type="102" attributes="0">
                                           <EmptySpace min="21" pref="21" max="-2" attributes="0"/>
@@ -216,7 +216,7 @@
                           <EmptySpace type="unrelated" max="-2" attributes="0"/>
                           <Component id="clipboardspy_checkbox" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
-                          <Component id="always_reload_mega_folders_checkbox" min="-2" max="-2" attributes="0"/>
+                          <Component id="ask_folder_cache_checkbox" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="auto_download_folders_checkbox" min="-2" max="-2" attributes="0"/>
                           <EmptySpace min="-2" pref="10" max="-2" attributes="0"/>
@@ -477,12 +477,12 @@
                     <Property name="text" type="java.lang.String" value="Monitor clipboard looking for new links"/>
                   </Properties>
                 </Component>
-                <Component class="javax.swing.JCheckBox" name="always_reload_mega_folders_checkbox">
+                <Component class="javax.swing.JCheckBox" name="ask_folder_cache_checkbox">
                   <Properties>
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Dialog" size="18" style="1"/>
                     </Property>
-                    <Property name="text" type="java.lang.String" value="Always reload MEGA folders instead of using cached folder data"/>
+                    <Property name="text" type="java.lang.String" value="Ask before using cached folder data"/>
                   </Properties>
                 </Component>
                 <Component class="javax.swing.JCheckBox" name="auto_download_folders_checkbox">

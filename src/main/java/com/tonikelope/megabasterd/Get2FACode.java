@@ -11,7 +11,6 @@ package com.tonikelope.megabasterd;
 
 import static com.tonikelope.megabasterd.MainPanel.*;
 import static com.tonikelope.megabasterd.MiscTools.*;
-import java.awt.event.KeyEvent;
 import java.util.logging.Logger;
 
 /**
@@ -40,6 +39,7 @@ public class Get2FACode extends javax.swing.JDialog {
         MiscTools.GUIRunAndWait(() -> {
 
             initComponents();
+            getRootPane().setDefaultButton(ok_button);
 
             updateFonts(this, GUI_FONT, main_panel.getZoom_factor());
 
@@ -121,9 +121,6 @@ public class Get2FACode extends javax.swing.JDialog {
             public void keyTyped(java.awt.event.KeyEvent evt) {
                 current_code_textfieldKeyTyped(evt);
             }
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                current_code_textfieldKeyPressed(evt);
-            }
             public void keyReleased(java.awt.event.KeyEvent evt) {
                 current_code_textfieldKeyReleased(evt);
             }
@@ -190,12 +187,6 @@ public class Get2FACode extends javax.swing.JDialog {
 
         setVisible(false);
     }//GEN-LAST:event_ok_buttonActionPerformed
-
-    private void current_code_textfieldKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_current_code_textfieldKeyPressed
-        if (evt.getKeyCode() == KeyEvent.VK_ENTER && this.ok_button.isEnabled()) {
-            ok_buttonActionPerformed(null);
-        }
-    }//GEN-LAST:event_current_code_textfieldKeyPressed
 
     private void current_code_textfieldKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_current_code_textfieldKeyTyped
 

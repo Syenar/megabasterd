@@ -122,6 +122,7 @@ public class FolderLinkDialog extends javax.swing.JDialog {
         MiscTools.GUIRunAndWait(() -> {
 
             initComponents();
+            getRootPane().setDefaultButton(dance_button);
 
             updateFonts(this, GUI_FONT, parent.getMain_panel().getZoom_factor());
 

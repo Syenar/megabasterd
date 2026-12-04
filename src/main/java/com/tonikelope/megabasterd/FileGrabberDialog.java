@@ -114,6 +114,7 @@ public class FileGrabberDialog extends javax.swing.JDialog {
 
         MiscTools.GUIRunAndWait(() -> {
             initComponents();
+            getRootPane().setDefaultButton(dance_button);
 
             // Right-click context menu on the file tree: Remove / Keep only
             // this / Expand all / Collapse all. Mounted once at construction

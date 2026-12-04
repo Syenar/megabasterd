@@ -28,6 +28,8 @@ import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JTextArea;
+import javax.swing.KeyStroke;
+import javax.swing.text.DefaultEditorKit;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
@@ -82,6 +84,10 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
         MiscTools.GUIRunAndWait(() -> {
 
             initComponents();
+            getRootPane().setDefaultButton(dance_button);
+            // Let plain Enter reach the default button while keeping multiline link entry.
+            links_textarea.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "none");
+            links_textarea.getInputMap().put(KeyStroke.getKeyStroke("shift ENTER"), DefaultEditorKit.insertBreakAction);
 
             updateFonts(this, GUI_FONT, _main_panel.getZoom_factor());
 
