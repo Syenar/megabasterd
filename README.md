@@ -13,13 +13,26 @@ In 8.63, **New (+)** opens a download from the former START position between **U
 - **Direct main-page actions.** The **New** tab (+) opens the New download flow, and `COPY LINKS` opens the existing copy-links action. Both are one click away in the main tab strip. The Uploads pane has its own New upload button.
 - **Link Grabber.** Each MEGA link has an availability indicator beside its line. The download confirmation button uses dark navy text on light blue.
 - **Keyboard shortcuts.** Press Enter to submit download links, or Shift+Enter to add another line. Enter also activates the primary confirmation buttons.
-- **Folder cache settings.** In Settings > Downloads, clear **Ask before using cached folder data** to always fetch fresh data without a popup. **Automatically cache folder data** controls whether fresh folder listings are saved for later reuse.
+- **Folder cache settings.** Choose when to reuse a saved folder listing and whether to save fresh listings. [See the two settings](#folder-cache-settings).
 - **Quick Settings access.** A gear button beside DEBUG opens the existing Settings dialog directly, with the normal save and account cleanup behavior. Opening or closing it keeps your selected Downloads, Uploads, or DEBUG page in view.
 - **Accessible, resizable control.** The gear has a translated Settings tooltip and accessible name, responds to keyboard focus, shows hover feedback, and scales with the app’s zoom setting.
 - **In-app Windows updates.** The installed Windows app checks the Syenar fork at startup and from Help > About. Choose **Install update** to download the installer, verify its SHA-256, save the transfer queue, and reopen the app in the same installation folder. Standalone JAR users can open the fork release page from About.
 - **Clear fork identity.** The app window, tray tooltip, and About dialog identify the Syenar fork and credit Tonikelope as the original creator.
 
 The **New** and `COPY LINKS` tabs are Syenar fork additions to the main page. The current upstream application also has separate New download and New upload buttons, auto-accept folder links, optional automatic public links for uploads, and the KEEP THIS action for folder contents. The Syenar fork adds the Settings gear, fork-specific update links and release checks, and clear in-app credit for Tonikelope with Syenar identified as the maintainer.
+
+## Folder cache settings
+
+Open the **Settings** gear beside **DEBUG LOG**, then select **Downloads**. Both options apply to the list of files inside a MEGA folder.
+
+![Two unchecked boxes in the installed Syenar 8.67 Windows app: Ask before using cached folder data and Automatically cache folder data](folder-cache-settings-8.67.png)
+
+| Setting | On | Off |
+| --- | --- | --- |
+| **Ask before using cached folder data** | When a saved listing exists, choose whether to use it or fetch a fresh one. | Always fetch a fresh listing without asking. |
+| **Automatically cache folder data** | Save each fresh listing for later reuse. | Skip creating or refreshing saved listings. |
+
+For fresh listings every time, with no popup and no automatic saving, leave **both boxes unchecked** as shown. Select **Save** after changing either setting.
 
 ## Download and run
 
