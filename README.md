@@ -4,9 +4,9 @@
 
 [Download the latest Syenar fork release](https://github.com/Syenar/megabasterd/releases/latest) · [Browse all releases](https://github.com/Syenar/megabasterd/releases) · [View the original Tonikelope project](https://github.com/tonikelope/megabasterd)
 
-![MegaBasterd 8.63 Syenar fork on Windows with New (+) between Uploads and COPY LINKS](megabasterd-syenar-fork.png)
+![MegaBasterd 8.67 (Syenar fork) on Windows with New (+) between Uploads and COPY LINKS and the Settings cog beside DEBUG LOG](megabasterd-syenar-8.67-windows.jpg)
 
-In 8.63, **New (+)** opens a download from the former START position between **Uploads** and **COPY LINKS**.
+Choose **New (+)** to add a download from the former START position. The **Settings** cog beside **DEBUG LOG** opens preferences in one click.
 
 ## What this fork adds
 
@@ -70,7 +70,7 @@ MegaBasterd Syenar fork, Tonikelope MegaBasterd fork, MEGA downloader for Window
 <p align="center"><a href="https://github.com/tonikelope/megabasterd/issues/397"><b>Would you like to help by translating MegaBasterd into your favorite language?</b></a></p>
 
 
-![MegaBasterd Syenar fork screenshot](megabasterd-syenar-fork.png)
+![MegaBasterd 8.67 Syenar fork on Windows](megabasterd-syenar-8.67-windows.jpg)
 
 
 
