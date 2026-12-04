@@ -1605,6 +1605,12 @@ public class MegaAPI implements Serializable {
         return "yes".equals(DBTools.selectSettingValue("always_reload_mega_folders"));
     }
 
+    static boolean isAutomaticFolderCachingEnabled() {
+        String value = DBTools.selectSettingValue("auto_cache_mega_folders");
+        // Before these preferences were split, always-reload also disabled writes.
+        return value == null ? !isAlwaysReloadMegaFoldersEnabled() : "yes".equals(value);
+    }
+
     public boolean existsCachedFolderNodes(String folder_id) {
 
         if (isAlwaysReloadMegaFoldersEnabled()) {
@@ -1653,7 +1659,7 @@ public class MegaAPI implements Serializable {
     }
 
     private void writeCachedFolderNodes(String folder_id, String res) {
-        if (isAlwaysReloadMegaFoldersEnabled()) {
+        if (!isAutomaticFolderCachingEnabled()) {
             return;
         }
 

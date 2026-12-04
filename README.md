@@ -13,7 +13,7 @@ In 8.63, **New (+)** opens a download from the former START position between **U
 - **Direct main-page actions.** The **New** tab (+) opens the New download flow, and `COPY LINKS` opens the existing copy-links action. Both are one click away in the main tab strip. The Uploads pane has its own New upload button.
 - **Link Grabber.** Each MEGA link has an availability indicator beside its line. The download confirmation button uses dark navy text on light blue.
 - **Keyboard shortcuts.** Press Enter to submit download links, or Shift+Enter to add another line. Enter also activates the primary confirmation buttons.
-- **Folder cache preference.** In Settings > Downloads, clear **Ask before using cached folder data** to fetch fresh folder contents every time and skip reading or writing the folder cache.
+- **Folder cache settings.** In Settings > Downloads, clear **Ask before using cached folder data** to always fetch fresh data without a popup. **Automatically cache folder data** controls whether fresh folder listings are saved for later reuse.
 - **Quick Settings access.** A gear button beside DEBUG opens the existing Settings dialog directly, with the normal save and account cleanup behavior. Opening or closing it keeps your selected Downloads, Uploads, or DEBUG page in view.
 - **Accessible, resizable control.** The gear has a translated Settings tooltip and accessible name, responds to keyboard focus, shows hover feedback, and scales with the app’s zoom setting.
 - **In-app Windows updates.** The installed Windows app checks the Syenar fork at startup and from Help > About. Choose **Install update** to download the installer, verify its SHA-256, save the transfer queue, and reopen the app in the same installation folder. Standalone JAR users can open the fork release page from About.
@@ -23,12 +23,12 @@ The **New** and `COPY LINKS` tabs are Syenar fork additions to the main page. Th
 
 ## Download and run
 
-On 64-bit Windows, download **MegaBasterd-Syenar-8.66-Windows-x64-Setup.exe** from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). Close MegaBasterd before installing.
+On 64-bit Windows, download **MegaBasterd-Syenar-8.67-Windows-x64-Setup.exe** from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). Close MegaBasterd before installing.
 
-For the cross-platform Java build, download `MegaBasterd-8.66-jar-with-dependencies.jar` from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). It includes its Java dependencies and runs with Java 8 or later:
+For the cross-platform Java build, download `MegaBasterd-8.67-jar-with-dependencies.jar` from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). It includes its Java dependencies and runs with Java 8 or later:
 
 ```text
-java -jar MegaBasterd-8.66-jar-with-dependencies.jar
+java -jar MegaBasterd-8.67-jar-with-dependencies.jar
 ```
 
 The release includes a SHA-256 checksum. Source code for each release is available in its tag and GitHub source archives.

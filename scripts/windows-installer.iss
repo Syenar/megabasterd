@@ -1,7 +1,7 @@
 [Setup]
 AppId=Syenar.MegaBasterd
 AppName=MegaBasterd (Syenar fork)
-AppVersion=8.66
+AppVersion=8.67
 AppPublisher=Syenar (original application by Tonikelope)
 AppPublisherURL=https://github.com/Syenar/megabasterd
 DefaultDirName={localappdata}\Programs\MegaBasterd
@@ -9,8 +9,8 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 DisableProgramGroupPage=yes
-OutputDir=..\target\release866
-OutputBaseFilename=MegaBasterd-Syenar-8.66-Windows-x64-Setup
+OutputDir=..\target\release867
+OutputBaseFilename=MegaBasterd-Syenar-8.67-Windows-x64-Setup
 SetupIconFile=..\src\main\resources\images\pica_roja_big.ico
 Compression=lzma2/fast
 SolidCompression=yes
@@ -18,7 +18,7 @@ RestartApplications=no
 UninstallDisplayIcon={app}\MegaBasterd.exe
 
 [Files]
-Source: "..\target\release866\image\MegaBasterd\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\target\release867\image\MegaBasterd\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{userprograms}\MegaBasterd (Syenar fork)"; Filename: "{app}\MegaBasterd.exe"
