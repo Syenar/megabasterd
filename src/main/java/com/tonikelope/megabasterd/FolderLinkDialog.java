@@ -91,6 +91,21 @@ public class FolderLinkDialog extends javax.swing.JDialog {
         }
     }
 
+    public static boolean validateFolderLink(MainPanelView parent, String link) {
+        try {
+            String legacy = MiscTools.newMegaLinks2Legacy(link).trim();
+            String folderId = MiscTools.findFirstRegex("#F!([^!]+)", legacy, 1);
+            String folderKey = MiscTools.findFirstRegex("#F![^!]+!(.+)", legacy, 1);
+            if (folderId == null || folderKey == null || folderId.isEmpty() || folderKey.isEmpty()) {
+                return false;
+            }
+            return !new MegaAPI().getFolderNodes(folderId, folderKey, null, false).isEmpty();
+        } catch (Exception ex) {
+            LOG.log(java.util.logging.Level.FINE, "Folder link validation failed", ex);
+            return false;
+        }
+    }
+
     /**
      * Creates new form FolderLink
      *

@@ -32,7 +32,10 @@
                       <EmptySpace max="32767" attributes="0"/>
                       <Component id="dance_button" max="-2" attributes="0"/>
                   </Group>
-                  <Component id="links_scrollpane" max="32767" attributes="0"/>
+                  <Group type="102" attributes="0">
+                      <Component id="availability_panel" min="18" pref="18" max="18" attributes="0"/>
+                      <Component id="links_scrollpane" max="32767" attributes="0"/>
+                  </Group>
                   <Group type="102" alignment="0" attributes="0">
                       <Component id="links_label" min="-2" max="-2" attributes="0"/>
                       <EmptySpace pref="181" max="32767" attributes="0"/>
@@ -64,7 +67,10 @@
                   <Component id="dlc_button" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace max="-2" attributes="0"/>
-              <Component id="links_scrollpane" pref="295" max="32767" attributes="0"/>
+              <Group type="103" groupAlignment="0" attributes="0">
+                  <Component id="availability_panel" pref="295" max="32767" attributes="0"/>
+                  <Component id="links_scrollpane" pref="295" max="32767" attributes="0"/>
+              </Group>
               <EmptySpace type="unrelated" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="3" attributes="0">
                   <Component id="change_dir_button" alignment="3" min="-2" max="-2" attributes="0"/>
@@ -87,6 +93,28 @@
     </DimensionLayout>
   </Layout>
   <SubComponents>
+    <Container class="javax.swing.JPanel" name="availability_panel">
+      <Properties>
+        <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[18, 0]"/></Property>
+        <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[18, 0]"/></Property>
+        <Property name="maximumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[18, 2147483647]"/></Property>
+        <Property name="opaque" type="boolean" value="false"/>
+      </Properties>
+      <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+      <SubComponents>
+        <Component class="javax.swing.JLabel" name="availability_label">
+          <Properties>
+            <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[18, 0]"/></Property>
+            <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[18, 0]"/></Property>
+            <Property name="maximumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[18, 2147483647]"/></Property>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="Dialog" size="18" style="1"/></Property>
+            <Property name="verticalAlignment" type="int" value="1"/>
+            <Property name="text" type="java.lang.String" value="&lt;html&gt;&lt;/html&gt;"/>
+          </Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+        </Component>
+      </SubComponents>
+    </Container>
     <Container class="javax.swing.JScrollPane" name="links_scrollpane">
       <AuxValues>
         <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>

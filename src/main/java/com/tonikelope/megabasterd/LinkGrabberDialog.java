@@ -30,6 +30,8 @@ import javax.swing.JFileChooser;
 import javax.swing.JTextArea;
 import javax.swing.KeyStroke;
 import javax.swing.text.DefaultEditorKit;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
@@ -38,11 +40,12 @@ import javax.swing.filechooser.FileNameExtensionFilter;
  */
 public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardChangeObserver {
 
-    private LinkAvailability availability;
     private boolean _download;
     private String _download_path, _selected_item;
     private final ClipboardSpy _clipboardspy;
     private final MainPanel _main_panel;
+    private int _availability_generation;
+    private String[] _availability_statuses;
 
     public MainPanel getMain_panel() {
         return _main_panel;
@@ -79,6 +82,7 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
         _download_path = Paths.get(download_path).toAbsolutePath().normalize().toString();
 
         _selected_item = null;
+        _availability_generation = 0;
 
         _clipboardspy = clipboardspy;
 
@@ -93,7 +97,12 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
             updateFonts(this, GUI_FONT, _main_panel.getZoom_factor());
 
             translateLabels(this);
-            availability = new LinkAvailability(links_textarea, links_scrollpane);
+
+            links_textarea.getDocument().addDocumentListener(new DocumentListener() {
+                @Override public void insertUpdate(DocumentEvent e) { scheduleAvailabilityCheck(); }
+                @Override public void removeUpdate(DocumentEvent e) { scheduleAvailabilityCheck(); }
+                @Override public void changedUpdate(DocumentEvent e) { scheduleAvailabilityCheck(); }
+            });
 
             download_dir_label.setText(truncateText(_download_path, 80));
 
@@ -136,6 +145,8 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
 
         links_scrollpane = new javax.swing.JScrollPane();
         links_textarea = new javax.swing.JTextArea();
+        availability_label = new javax.swing.JLabel();
+        availability_panel = new javax.swing.JPanel(new java.awt.BorderLayout());
         dance_button = new javax.swing.JButton();
         links_label = new javax.swing.JLabel();
         change_dir_button = new javax.swing.JButton();
@@ -155,6 +166,18 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
         links_textarea.setDoubleBuffered(true);
         links_scrollpane.setViewportView(links_textarea);
         links_textarea.addMouseListener(new ContextMenuMouseListener());
+
+        availability_label.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        availability_label.setFont(new java.awt.Font("Dialog", 1, 18));
+        availability_label.setText("<html></html>");
+        availability_label.setMinimumSize(new java.awt.Dimension(18, 0));
+        availability_label.setPreferredSize(new java.awt.Dimension(18, 0));
+        availability_label.setMaximumSize(new java.awt.Dimension(18, Integer.MAX_VALUE));
+        availability_panel.add(availability_label, java.awt.BorderLayout.CENTER);
+        availability_panel.setOpaque(false);
+        availability_panel.setMinimumSize(new java.awt.Dimension(18, 0));
+        availability_panel.setPreferredSize(new java.awt.Dimension(18, 0));
+        availability_panel.setMaximumSize(new java.awt.Dimension(18, Integer.MAX_VALUE));
 
         dance_button.setBackground(new java.awt.Color(102, 204, 255));
         dance_button.setFont(new java.awt.Font("Dialog", 1, 22)); // NOI18N
@@ -222,7 +245,9 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
                         .addComponent(priority_checkbox)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(dance_button))
-                    .addComponent(links_scrollpane)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(availability_panel, 18, 18, 18)
+                        .addComponent(links_scrollpane))
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(links_label)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 181, Short.MAX_VALUE)
@@ -247,7 +272,9 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
                     .addComponent(links_label)
                     .addComponent(dlc_button))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(links_scrollpane, javax.swing.GroupLayout.DEFAULT_SIZE, 295, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(availability_panel, javax.swing.GroupLayout.DEFAULT_SIZE, 295, Short.MAX_VALUE)
+                    .addComponent(links_scrollpane, javax.swing.GroupLayout.DEFAULT_SIZE, 295, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(change_dir_button)
@@ -459,16 +486,12 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
     private javax.swing.JLabel links_label;
     private javax.swing.JScrollPane links_scrollpane;
     private javax.swing.JTextArea links_textarea;
+    private javax.swing.JLabel availability_label;
+    private javax.swing.JPanel availability_panel;
     private javax.swing.JCheckBox priority_checkbox;
     private javax.swing.JComboBox<String> use_mega_account_down_combobox;
     private javax.swing.JLabel use_mega_account_down_label;
     // End of variables declaration//GEN-END:variables
-
-    @Override
-    public void dispose() {
-        if (availability != null) availability.stop();
-        super.dispose();
-    }
 
     @Override
     public void notifyClipboardChange() {
@@ -516,4 +539,72 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
     }
 
     private static final Logger LOG = Logger.getLogger(LinkGrabberDialog.class.getName());
+
+    private void scheduleAvailabilityCheck() {
+        final int generation = ++_availability_generation;
+        final String[] links = links_textarea.getText().split("\\R", -1);
+
+        _availability_statuses = new String[links.length];
+        StringBuilder initialMarks = new StringBuilder("<html>");
+        for (String link : links) {
+            initialMarks.append(link.trim().isEmpty() ? "&nbsp;" : "?").append("<br>");
+        }
+        initialMarks.append("</html>");
+        availability_label.setText(initialMarks.toString());
+
+        THREAD_POOL.execute(() -> {
+            for (int i = 0; i < links.length; i++) {
+                final int line = i;
+                final String link = links[i].trim();
+                if (link.isEmpty()) {
+                    continue;
+                }
+                boolean available = false;
+                try {
+                    String normalized = newMegaLinks2Legacy(link);
+                    if (findFirstRegex("#F!([^!]+)!([^\\r\\n]+)", normalized, 0) != null) {
+                        available = FolderLinkDialog.validateFolderLink(_main_panel.getView(), normalized);
+                    } else {
+                    String candidate = findFirstRegex("(?:https?|mega)://[^\\r\\n]+(#[^\\r\\n!]*?)?![^\\r\\n!]+![^\\?\\r\\n/]+", normalized, 0);
+                    available = candidate != null && hasValidLinkMetadata(candidate);
+                    }
+                } catch (Exception ex) {
+                    LOG.log(Level.FINE, "Link availability check failed", ex);
+                }
+                final boolean result = available;
+                MiscTools.GUIRun(() -> {
+                    if (generation != _availability_generation) return;
+                    _availability_statuses[line] = result ? "available" : "unavailable";
+                    String[] currentLines = links_textarea.getText().split("\\R", -1);
+                    StringBuilder marks = new StringBuilder("<html>");
+                    for (int j = 0; j < currentLines.length; j++) {
+                        String status = j < _availability_statuses.length ? _availability_statuses[j] : null;
+                        String mark = "available".equals(status) ? "✓" : ("unavailable".equals(status) ? "✗" : "?");
+                        String color = "available".equals(status) ? "#009600" : ("unavailable".equals(status) ? "#c80000" : "#777777");
+                        marks.append("<font color=\"").append(color).append("\">").append(mark).append("</font><br>");
+                    }
+                    marks.append("</html>");
+                    availability_label.setText(marks.toString());
+                });
+            }
+        });
+    }
+
+    /**
+     * Use the same metadata/decryption APIs used by Download rather than a
+     * shallow HTTP reachability check.  A link is green only when MEGA accepts
+     * the complete link and its key; partial links and mismatched keys fail.
+     */
+    private boolean hasValidLinkMetadata(String link) {
+        try {
+            if (findFirstRegex("://mega(\\.co)?\\.nz/", link, 0) != null) {
+                return new MegaAPI().getMegaFileMetadata(link) != null;
+            }
+
+            return MegaCrypterAPI.getMegaFileMetadata(link, _main_panel.getView(), null) != null;
+        } catch (Exception ex) {
+            LOG.log(Level.FINE, "Link metadata validation failed", ex);
+            return false;
+        }
+    }
 }

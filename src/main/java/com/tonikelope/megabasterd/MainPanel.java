@@ -67,10 +67,10 @@ import javax.swing.UIManager;
 public final class MainPanel {
 
     // Numeric application version; keep PROFILE_VERSION stable to preserve user data.
-    public static final String VERSION = "8.64";
+    public static final String VERSION = "8.65";
     // Keep this stable across releases so upgrades reuse the same settings and queue.
     public static String PROFILE_VERSION = "8.61-settings.1";
-    public static final String RELEASE_VERSION = "8.64";
+    public static final String RELEASE_VERSION = "8.65";
     public static final boolean FORCE_SMART_PROXY = false; //TRUE FOR DEBUGING SMART PROXY
     public static final int THROTTLE_SLICE_SIZE = 16 * 1024;
     public static final int DEFAULT_BYTE_BUFFER_SIZE = 16 * 1024;
