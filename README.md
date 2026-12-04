@@ -11,6 +11,7 @@ In 8.63, **New (+)** opens a download from the former START position between **U
 ## What this fork adds
 
 - **Direct main-page actions.** The **New** tab (+) opens the New download flow, and `COPY LINKS` opens the existing copy-links action. Both are one click away in the main tab strip. The Uploads pane has its own New upload button.
+- **Link Grabber.** Each MEGA link has an availability indicator beside its line. The download confirmation button uses dark navy text on light blue.
 - **Keyboard shortcuts.** Press Enter to submit download links, or Shift+Enter to add another line. Enter also activates the primary confirmation buttons.
 - **Folder cache preference.** In Settings > Downloads, clear **Ask before using cached folder data** to load fresh folder contents without a prompt.
 - **Quick Settings access.** A gear button beside DEBUG opens the existing Settings dialog directly, with the normal save and account cleanup behavior. Opening or closing it keeps your selected Downloads, Uploads, or DEBUG page in view.
@@ -22,12 +23,12 @@ The **New** and `COPY LINKS` tabs are Syenar fork additions to the main page. Th
 
 ## Download and run
 
-On 64-bit Windows, download **MegaBasterd-Syenar-8.63-Windows-x64-Setup.exe** from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). Close MegaBasterd before installing.
+On 64-bit Windows, download **MegaBasterd-Syenar-8.64-Windows-x64-Setup.exe** from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). Close MegaBasterd before installing.
 
-For the cross-platform Java build, download `MegaBasterd-8.63-jar-with-dependencies.jar` from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). It includes its Java dependencies and runs with Java 8 or later:
+For the cross-platform Java build, download `MegaBasterd-8.64-jar-with-dependencies.jar` from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). It includes its Java dependencies and runs with Java 8 or later:
 
 ```text
-java -jar MegaBasterd-8.63-jar-with-dependencies.jar
+java -jar MegaBasterd-8.64-jar-with-dependencies.jar
 ```
 
 The release includes a SHA-256 checksum. Source code for each release is available in its tag and GitHub source archives.

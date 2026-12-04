@@ -38,6 +38,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
  */
 public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardChangeObserver {
 
+    private LinkAvailability availability;
     private boolean _download;
     private String _download_path, _selected_item;
     private final ClipboardSpy _clipboardspy;
@@ -92,6 +93,7 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
             updateFonts(this, GUI_FONT, _main_panel.getZoom_factor());
 
             translateLabels(this);
+            availability = new LinkAvailability(links_textarea, links_scrollpane);
 
             download_dir_label.setText(truncateText(_download_path, 80));
 
@@ -156,7 +158,7 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
 
         dance_button.setBackground(new java.awt.Color(102, 204, 255));
         dance_button.setFont(new java.awt.Font("Dialog", 1, 22)); // NOI18N
-        dance_button.setForeground(new java.awt.Color(255, 255, 255));
+        dance_button.setForeground(new java.awt.Color(12, 40, 60));
         dance_button.setText("Let's dance, baby");
         dance_button.setDoubleBuffered(true);
         dance_button.addActionListener(new java.awt.event.ActionListener() {
@@ -461,6 +463,12 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
     private javax.swing.JComboBox<String> use_mega_account_down_combobox;
     private javax.swing.JLabel use_mega_account_down_label;
     // End of variables declaration//GEN-END:variables
+
+    @Override
+    public void dispose() {
+        if (availability != null) availability.stop();
+        super.dispose();
+    }
 
     @Override
     public void notifyClipboardChange() {
