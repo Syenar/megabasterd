@@ -12,7 +12,6 @@ package com.tonikelope.megabasterd;
 import static com.tonikelope.megabasterd.MainPanel.*;
 import static com.tonikelope.megabasterd.MiscTools.*;
 import java.awt.Color;
-import java.awt.Dialog;
 import java.util.logging.Logger;
 import javax.sound.midi.Sequencer;
 import javax.swing.JOptionPane;
@@ -327,56 +326,63 @@ public class AboutDialog extends javax.swing.JDialog {
 
     private void mcdown_url_buttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mcdown_url_buttonActionPerformed
 
-        openBrowserURL(MEGABASTERD_URL);
+        checkForUpdate(true);
     }//GEN-LAST:event_mcdown_url_buttonActionPerformed
 
     private void check_version_buttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_check_version_buttonActionPerformed
 
+        checkForUpdate(false);
+    }//GEN-LAST:event_check_version_buttonActionPerformed
+
+    private void checkForUpdate(boolean offerInstall) {
+
         String old_check_version_button_text = check_version_button.getText();
 
         check_version_button.setEnabled(false);
-
+        mcdown_url_button.setEnabled(false);
         check_version_button.setText(LabelTranslatorSingleton.getInstance().translate("Checking, please wait..."));
-
         pack();
 
-        final Dialog tthis = this;
-
+        MainPanel app = ((MainPanelView) getOwner()).getMain_panel();
         THREAD_POOL.execute(() -> {
-            final String new_version;
+            final ForkUpdater.Release release;
             try {
-                new_version = checkNewVersion(RELEASE_API_URL);
+                release = app.checkForkUpdate();
             } catch (java.io.IOException ex) {
                 MiscTools.GUIRun(() -> {
-                    JOptionPane.showMessageDialog(tthis, I18n.tr("ui.about.update_check_failed"));
-                    check_version_button.setText(old_check_version_button_text);
-                    check_version_button.setEnabled(true);
+                    finishUpdateCheck(old_check_version_button_text, MainPanel.getNew_version() != null);
+                    if (isDisplayable()) {
+                        JOptionPane.showMessageDialog(this, I18n.tr("ui.about.update_check_failed"));
+                    }
                 });
                 return;
             }
 
             MiscTools.GUIRun(() -> {
-                if (new_version != null) {
-
-                    JOptionPane.showMessageDialog(tthis, LabelTranslatorSingleton.getInstance().translate("MegaBasterd NEW VERSION is available! -> ") + new_version);
-
-                    mcdown_url_button.setEnabled(true);
-
-                } else {
-
-                    JOptionPane.showMessageDialog(tthis, LabelTranslatorSingleton.getInstance().translate("You have the latest version ;)"));
-
-                    mcdown_url_button.setEnabled(false);
+                finishUpdateCheck(old_check_version_button_text, release != null);
+                if (!isDisplayable()) {
+                    return;
                 }
-
-                check_version_button.setText(old_check_version_button_text);
-
-                check_version_button.setEnabled(true);
-
-                pack();
+                if (release == null) {
+                    JOptionPane.showMessageDialog(this,
+                            LabelTranslatorSingleton.getInstance().translate("You have the latest version ;)"));
+                } else if (offerInstall) {
+                    app.offerForkUpdate(this, release);
+                } else {
+                    JOptionPane.showMessageDialog(this, I18n.tr("ui.update.available", release.version));
+                }
             });
         });
-    }//GEN-LAST:event_check_version_buttonActionPerformed
+    }
+
+    private void finishUpdateCheck(String buttonText, boolean updateAvailable) {
+        mcdown_url_button.setEnabled(updateAvailable);
+        check_version_button.setText(buttonText);
+        check_version_button.setEnabled(true);
+        if (isDisplayable()) {
+            pack();
+        }
+    }
 
     private void mb_labelMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_mb_labelMouseReleased
 

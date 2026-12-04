@@ -1653,6 +1653,10 @@ public class MegaAPI implements Serializable {
     }
 
     private void writeCachedFolderNodes(String folder_id, String res) {
+        if (isAlwaysReloadMegaFoldersEnabled()) {
+            return;
+        }
+
         String file_path = _folderCachePath(folder_id);
 
         try {

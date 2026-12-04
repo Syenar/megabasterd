@@ -67,10 +67,10 @@ import javax.swing.UIManager;
 public final class MainPanel {
 
     // Numeric application version; keep PROFILE_VERSION stable to preserve user data.
-    public static final String VERSION = "8.65";
+    public static final String VERSION = "8.66";
     // Keep this stable across releases so upgrades reuse the same settings and queue.
     public static String PROFILE_VERSION = "8.61-settings.1";
-    public static final String RELEASE_VERSION = "8.65";
+    public static final String RELEASE_VERSION = "8.66";
     public static final boolean FORCE_SMART_PROXY = false; //TRUE FOR DEBUGING SMART PROXY
     public static final int THROTTLE_SLICE_SIZE = 16 * 1024;
     public static final int DEFAULT_BYTE_BUFFER_SIZE = 16 * 1024;
@@ -194,7 +194,8 @@ public final class MainPanel {
     // worker threads, written on the EDT at runtime-enable. (#778)
     private static volatile SmartMegaProxyManager _proxy_manager;
     private static volatile String _language;
-    private static String _new_version;
+    private static volatile ForkUpdater.Release _new_release;
+    private final ForkUpdater _updater = new ForkUpdater();
     private static Boolean _resume_uploads;
     private static Boolean _resume_downloads;
     public static volatile long LAST_EXTERNAL_COMMAND_TIMESTAMP;
@@ -283,7 +284,8 @@ public final class MainPanel {
 
     public static void main(String args[]) {
 
-        if (args.length > 0) {
+        boolean finishingUpdate = args.length == 2 && "--finish-update".equals(args[0]);
+        if (!finishingUpdate && args.length > 0) {
 
             if (args.length > 1) {
                 try {
@@ -362,6 +364,9 @@ public final class MainPanel {
         MiscTools.purgeOrphanThumbnails();
 
         final MainPanel main_panel = new MainPanel();
+        if (finishingUpdate) {
+            THREAD_POOL.execute(() -> ForkUpdater.cleanupInstalledSetup(args[1]));
+        }
 
         invokeLater(() -> {
             main_panel.getView().setVisible(true);
@@ -398,7 +403,8 @@ public final class MainPanel {
     }
 
     public static String getNew_version() {
-        return _new_version;
+        ForkUpdater.Release release = _new_release;
+        return release == null ? null : release.version;
     }
 
     public static String getLanguage() {
@@ -497,7 +503,7 @@ public final class MainPanel {
 
     public MainPanel() {
 
-        _new_version = null;
+        _new_release = null;
 
         _exit = false;
 
@@ -731,10 +737,9 @@ public final class MainPanel {
 
         THREAD_POOL.execute(() -> {
             try {
-                _new_version = checkNewVersion(AboutDialog.RELEASE_API_URL);
-                if (_new_version != null) {
-                    MiscTools.GUIRun(() -> JOptionPane.showMessageDialog(getView(),
-                            LabelTranslatorSingleton.getInstance().translate("MegaBasterd NEW VERSION is available! -> ") + _new_version));
+                ForkUpdater.Release release = checkForkUpdate();
+                if (release != null) {
+                    MiscTools.GUIRun(() -> offerForkUpdate(getView(), release));
                 }
             } catch (IOException ex) {
                 Logger.getLogger(MainPanel.class.getName()).log(Level.FINE, "Could not check for fork updates", ex);
@@ -1679,9 +1684,114 @@ public final class MainPanel {
         _byebye(restart, restart_warning);
     }
 
-    private void _byebye(boolean restart, boolean restart_warning) {
+    ForkUpdater.Release checkForkUpdate() throws IOException {
+        ForkUpdater.Release release = ForkUpdater.check();
+        _new_release = release;
+        return release;
+    }
 
+    void offerForkUpdate(java.awt.Component owner, ForkUpdater.Release release) {
+        _updater.offer(this, owner, release);
+    }
+
+    boolean exitForUpdate(java.util.List<String> installerCommand) throws IOException {
+        if (_exit) {
+            return false;
+        }
+
+        // Uploads still being provisioned may lack the database rows needed for resume.
+        if (isPreparingTransfers(_download_manager) || isPreparingTransfers(_upload_manager)) {
+            JOptionPane.showMessageDialog(getView(), I18n.tr("ui.update.wait_for_queue"),
+                    I18n.tr("ui.update.title"), JOptionPane.INFORMATION_MESSAGE);
+            return false;
+        }
+        if (_streamserver != null && !_streamserver.getWorking_threads().isEmpty()) {
+            JOptionPane.showMessageDialog(getView(), I18n.tr("ui.update.wait_for_stream"),
+                    I18n.tr("ui.update.title"), JOptionPane.INFORMATION_MESSAGE);
+            return false;
+        }
+
+        boolean queueSaved = hasTransfersToDrain();
+        if (queueSaved) {
+            try {
+                persistShutdownQueues(true);
+            } catch (SQLException ex) {
+                throw new IOException("Could not save transfers for the update", ex);
+            }
+        }
+        new ProcessBuilder(installerCommand).start();
+        beginShutdown(false, false, queueSaved);
+        return true;
+    }
+
+    private boolean isPreparingTransfers(TransferenceManager manager) {
+        return manager.isPreprocessing_transferences() || manager.isProvisioning_transferences()
+                || !manager.getTransference_preprocess_global_queue().isEmpty()
+                || !manager.getTransference_preprocess_queue().isEmpty()
+                || !manager.getTransference_provision_queue().isEmpty();
+    }
+
+    private void _byebye(boolean restart, boolean restart_warning) {
         if (!_exit && checkByeBye()) {
+            beginShutdown(restart, restart_warning, false);
+        }
+    }
+
+    private boolean hasTransfersToDrain() {
+        return !_download_manager.getTransference_running_list().isEmpty()
+                || !_upload_manager.getTransference_running_list().isEmpty()
+                || !_download_manager.getTransference_waitstart_queue().isEmpty()
+                || !_upload_manager.getTransference_waitstart_queue().isEmpty()
+                || !_download_manager.getTransference_waitstart_aux_queue().isEmpty()
+                || !_upload_manager.getTransference_waitstart_aux_queue().isEmpty();
+    }
+
+    private void persistShutdownQueues(boolean requireUploadProgress) throws SQLException {
+
+        // Capture waiting transfers before the running lists, so a transfer that
+        // starts during the snapshot is present in at least one collection.
+        ArrayList<Transference> waitingDownloads = new ArrayList<>(_download_manager.getTransference_waitstart_aux_queue());
+        waitingDownloads.addAll(0, _download_manager.getTransference_waitstart_queue());
+        waitingDownloads.addAll(_download_manager.getTransference_provision_queue());
+        java.util.LinkedHashSet<String> downloads = new java.util.LinkedHashSet<>();
+        for (Transference transfer : _download_manager.getTransference_running_list()) {
+            downloads.add(((Download) transfer).getUrl());
+        }
+        for (Transference transfer : waitingDownloads) {
+            downloads.add(((Download) transfer).getUrl());
+        }
+        for (Object item : _download_manager.getTransference_preprocess_global_queue()) {
+            if (item instanceof String) {
+                downloads.add((String) item);
+            }
+        }
+
+        ArrayList<Transference> waitingUploads = new ArrayList<>(_upload_manager.getTransference_waitstart_aux_queue());
+        waitingUploads.addAll(0, _upload_manager.getTransference_waitstart_queue());
+        waitingUploads.addAll(_upload_manager.getTransference_provision_queue());
+        java.util.LinkedHashSet<String> uploads = new java.util.LinkedHashSet<>();
+        for (Transference transfer : _upload_manager.getTransference_running_list()) {
+            Upload upload = (Upload) transfer;
+            uploads.add(upload.getFile_name());
+            try {
+                DBTools.updateUploadProgress(upload.getFile_name(), upload.getMa().getFull_email(),
+                        upload.getProgress(), upload.getTemp_mac_data());
+            } catch (SQLException ex) {
+                if (requireUploadProgress) {
+                    throw ex;
+                }
+                Logger.getLogger(MainPanel.class.getName()).log(Level.SEVERE, ex.getMessage());
+            }
+        }
+        for (Transference transfer : waitingUploads) {
+            uploads.add(transfer.getFile_name());
+        }
+
+        DBTools.replaceTransferQueues(new ArrayList<>(downloads), new ArrayList<>(uploads));
+    }
+
+    private void beginShutdown(boolean restart, boolean restart_warning, boolean queueSaved) {
+        if (!_exit) {
 
             if (restart && restart_warning) {
                 JOptionPane.showMessageDialog(getView(), LabelTranslatorSingleton.getInstance().translate("MegaBasterd will restart"), LabelTranslatorSingleton.getInstance().translate("Restart required"), JOptionPane.WARNING_MESSAGE);
@@ -1695,7 +1805,7 @@ public final class MainPanel {
 
             getView().setEnabled(false);
 
-            if (!_download_manager.getTransference_running_list().isEmpty() || !_upload_manager.getTransference_running_list().isEmpty() || !_download_manager.getTransference_waitstart_queue().isEmpty() || !_upload_manager.getTransference_waitstart_queue().isEmpty()) {
+            if (hasTransfersToDrain()) {
 
                 // Hard cap on the graceful drain. Without this the dialog can sit
                 // indefinitely waiting for workers that are blocked inside a 60s
@@ -1721,84 +1831,14 @@ public final class MainPanel {
                     //    -- guarantees the full resume set survives across the
                     //    app restart. (#751)
                     // -------------------------------------------------------------
-                    // Capture every download URL still in flight, in priority
-                    // order. Previously this only covered running_list +
-                    // waitstart_queue: anything mid-provisioning, anything in
-                    // the aux flush queue, and any URL the new-download
-                    // Runnable had pasted but not yet converted to a Download
-                    // was lost silently on exit. Now we union all four
-                    // download-side sources so a user who exits mid-batch
-                    // recovers the full set on next launch.
-                    java.util.LinkedHashSet<String> downloads_set = new java.util.LinkedHashSet<>();
-                    for (Transference t : _download_manager.getTransference_running_list()) {
-                        downloads_set.add(((Download) t).getUrl());
-                    }
-                    for (Transference t : _download_manager.getTransference_waitstart_queue()) {
-                        downloads_set.add(((Download) t).getUrl());
-                    }
-                    for (Transference t : _download_manager.getTransference_waitstart_aux_queue()) {
-                        downloads_set.add(((Download) t).getUrl());
-                    }
-                    for (Transference t : _download_manager.getTransference_provision_queue()) {
-                        downloads_set.add(((Download) t).getUrl());
-                    }
-                    // _transference_preprocess_global_queue carries Strings on
-                    // the download side (raw URLs the user pasted that have
-                    // not yet been converted to Download objects); the upload
-                    // side stores File objects so we filter by type.
-                    for (Object o : _download_manager.getTransference_preprocess_global_queue()) {
-                        if (o instanceof String) {
-                            downloads_set.add((String) o);
-                        }
-                    }
-                    ArrayList<String> downloads_queue = new ArrayList<>(downloads_set);
-
-                    // Same widening as the download side: capture every
-                    // upload in flight, in priority order, so a mid-batch
-                    // exit doesn't drop the aux flush queue or anything
-                    // mid-provisioning. preprocess_global_queue on the
-                    // upload side carries File objects (not Upload objects),
-                    // so we capture their absolute path as the file_name --
-                    // resumeUploads will only re-create them if their DB row
-                    // already exists (which only happens after provisionIt
-                    // ran), so the preprocess_global File entries serve as
-                    // a debugging trail rather than full recovery.
-                    java.util.LinkedHashSet<String> uploads_set = new java.util.LinkedHashSet<>();
-                    for (Transference t : _upload_manager.getTransference_running_list()) {
-                        uploads_set.add(t.getFile_name());
-                    }
-                    for (Transference t : _upload_manager.getTransference_waitstart_queue()) {
-                        uploads_set.add(t.getFile_name());
-                    }
-                    for (Transference t : _upload_manager.getTransference_waitstart_aux_queue()) {
-                        uploads_set.add(t.getFile_name());
-                    }
-                    for (Transference t : _upload_manager.getTransference_provision_queue()) {
-                        uploads_set.add(t.getFile_name());
-                    }
-                    ArrayList<String> uploads_queue = new ArrayList<>(uploads_set);
-
-                    // Save per-upload progress (mac data) up front too, so a
-                    // resume picks up close to the byte that was being chunked
-                    // when the user clicked exit.
-                    for (Transference t : _upload_manager.getTransference_running_list()) {
-                        Upload upload = (Upload) t;
+                    boolean db_ok = queueSaved;
+                    if (!db_ok) {
                         try {
-                            DBTools.updateUploadProgress(upload.getFile_name(), upload.getMa().getFull_email(), upload.getProgress(), upload.getTemp_mac_data() != null ? upload.getTemp_mac_data() : null);
+                            persistShutdownQueues(false);
+                            db_ok = true;
                         } catch (SQLException ex) {
-                            Logger.getLogger(MainPanel.class.getName()).log(Level.SEVERE, ex.getMessage());
+                            Logger.getLogger(MainPanel.class.getName()).log(Level.SEVERE, null, ex);
                         }
-                    }
-
-                    boolean db_ok = true;
-                    try {
-                        DBTools.truncateDownloadsQueue();
-                        DBTools.insertDownloadsQueue(downloads_queue);
-                        DBTools.truncateUploadsQueue();
-                        DBTools.insertUploadsQueue(uploads_queue);
-                    } catch (SQLException ex) {
-                        db_ok = false;
-                        Logger.getLogger(MainPanel.class.getName()).log(Level.SEVERE, null, ex);
                     }
                     exit_message.setDbSaved(db_ok);
 

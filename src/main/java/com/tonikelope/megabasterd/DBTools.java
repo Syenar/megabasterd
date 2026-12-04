@@ -51,6 +51,30 @@ public class DBTools {
         }
     }
 
+    static synchronized void replaceTransferQueues(ArrayList<String> downloads, ArrayList<String> uploads) throws SQLException {
+        Connection connection = SqliteSingleton.getInstance().getConn();
+        if (connection == null) {
+            throw new SQLException("Could not open the transfer database");
+        }
+        connection.setAutoCommit(false);
+        try {
+            truncateDownloadsQueue();
+            insertDownloadsQueue(downloads);
+            truncateUploadsQueue();
+            insertUploadsQueue(uploads);
+            connection.commit();
+        } catch (SQLException ex) {
+            try {
+                connection.rollback();
+            } catch (SQLException rollback) {
+                ex.addSuppressed(rollback);
+            }
+            throw ex;
+        } finally {
+            connection.setAutoCommit(true);
+        }
+    }
+
     public static synchronized void insertDownloadsQueue(ArrayList<String> queue) throws SQLException {
 
         try (Connection conn = SqliteSingleton.getInstance().getConn(); PreparedStatement ps = conn.prepareStatement("INSERT OR REPLACE INTO downloads_queue (url) VALUES (?)")) {
