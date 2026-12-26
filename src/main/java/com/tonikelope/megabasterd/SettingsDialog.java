@@ -767,7 +767,9 @@ public class SettingsDialog extends javax.swing.JDialog {
             use_mega_label.setEnabled(use_mega_account);
             use_mega_account_down_checkbox.setSelected(use_mega_account);
             use_mega_account_down_combobox.setEnabled(use_mega_account);
-            use_mega_account_down_combobox.setSelectedItem(mega_account);
+            if (mega_account != null && _main_panel.getMega_accounts().containsKey(mega_account)) {
+                use_mega_account_down_combobox.setSelectedItem(mega_account);
+            }
 
             DefaultTableModel mega_model = (DefaultTableModel) mega_accounts_table.getModel();
 
@@ -3610,7 +3612,7 @@ public class SettingsDialog extends javax.swing.JDialog {
 
                 String use_mega_account_down = DBTools.selectSettingValue("mega_account_down");
 
-                if (use_mega_account_down != null) {
+                if (use_mega_account_down != null && _main_panel.getMega_accounts().containsKey(use_mega_account_down)) {
 
                     use_mega_account_down_combobox.setSelectedItem(use_mega_account_down);
                 }

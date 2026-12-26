@@ -111,14 +111,20 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
                 THREAD_POOL.execute(() -> {
                     MiscTools.GUIRun(() -> {
                         String mega_default_down = _main_panel.getMega_account_down();
+                        if (mega_default_down == null || !_main_panel.getMega_accounts().containsKey(mega_default_down)) {
+                            mega_default_down = "";
+                        }
 
                         use_mega_account_down_combobox.addItem(mega_default_down);
 
-                        _main_panel.getMega_accounts().keySet().stream().filter((k) -> (!mega_default_down.equals(k))).forEachOrdered((k) -> {
+                        final String defaultAccount = mega_default_down;
+                        _main_panel.getMega_accounts().keySet().stream().filter((k) -> (!defaultAccount.equals(k))).forEachOrdered((k) -> {
                             use_mega_account_down_combobox.addItem(k);
                         });
 
-                        use_mega_account_down_combobox.addItem("");
+                        if (!defaultAccount.isEmpty()) {
+                            use_mega_account_down_combobox.addItem("");
+                        }
                         use_mega_account_down_combobox.setSelectedIndex(0);
                     });
                 });
@@ -430,10 +436,13 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
 
     private void use_mega_account_down_comboboxItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_use_mega_account_down_comboboxItemStateChanged
 
-        if (_selected_item == null || !use_mega_account_down_combobox.getSelectedItem().equals(_selected_item)) {
+        if (evt != null && evt.getStateChange() != java.awt.event.ItemEvent.SELECTED) {
+            return;
+        }
+        if (!java.util.Objects.equals(use_mega_account_down_combobox.getSelectedItem(), _selected_item)) {
             _selected_item = (String) use_mega_account_down_combobox.getSelectedItem();
 
-            if (_main_panel.isUse_mega_account_down() && !"".equals(_selected_item)) {
+            if (_main_panel.isUse_mega_account_down() && _selected_item != null && !_selected_item.isEmpty()) {
 
                 use_mega_account_down_combobox.setEnabled(false);
 
@@ -444,12 +453,13 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
                 pack();
 
                 final LinkGrabberDialog tthis = this;
+                final String selectedAccount = _selected_item;
 
                 THREAD_POOL.execute(() -> {
                     boolean use_account = true;
                     try {
 
-                        if (checkMegaAccountLoginAndShowMasterPassDialog(_main_panel, tthis, _selected_item) == null) {
+                        if (checkMegaAccountLoginAndShowMasterPassDialog(_main_panel, tthis, selectedAccount) == null) {
                             use_account = false;
                         }
 
