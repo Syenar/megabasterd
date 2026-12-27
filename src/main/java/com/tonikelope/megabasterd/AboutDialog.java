@@ -13,7 +13,6 @@ import static com.tonikelope.megabasterd.MainPanel.*;
 import static com.tonikelope.megabasterd.MiscTools.*;
 import java.awt.Color;
 import java.util.logging.Logger;
-import javax.sound.midi.Sequencer;
 import javax.swing.JOptionPane;
 
 /**
@@ -30,7 +29,6 @@ public class AboutDialog extends javax.swing.JDialog {
     public static final String SPAIN_URL = "https://en.wikipedia.org/wiki/Spain";
     public static final String MEGABASTERD_GITHUB_URL = "https://tonikelope.github.io/megabasterd/";
     public static final String KIM_URL = "http://www.kim.com/";
-    private static volatile Sequencer _midi = null;
 
     public AboutDialog(MainPanelView parent, boolean modal) {
 
@@ -85,9 +83,6 @@ public class AboutDialog extends javax.swing.JDialog {
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosing(java.awt.event.WindowEvent evt) {
                 formWindowClosing(evt);
-            }
-            public void windowOpened(java.awt.event.WindowEvent evt) {
-                formWindowOpened(evt);
             }
         });
 
@@ -444,26 +439,8 @@ public class AboutDialog extends javax.swing.JDialog {
         subtitle_label.setForeground(new Color(102, 102, 102));
     }//GEN-LAST:event_subtitle_labelMouseExited
 
-    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-        // TODO add your handling code here:
-        THREAD_POOL.execute(() -> {
-
-            if (_midi == null) {
-                _midi = MiscTools.midiLoopPlay("/midis/a-team.mid", 70);
-            } else {
-                _midi.start();
-            }
-        });
-    }//GEN-LAST:event_formWindowOpened
 
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
-        // _midi may be null if midiLoopPlay returned null (headless / no MIDI
-        // provider / unsupported audio device). Guard against NPE.
-        THREAD_POOL.execute(() -> {
-            if (_midi != null) {
-                _midi.stop();
-            }
-        });
         dispose();
     }//GEN-LAST:event_formWindowClosing
 

@@ -512,7 +512,7 @@ public final class MainPanelView extends javax.swing.JFrame {
 
             translateLabels(this);
 
-            for (JComponent c : new JComponent[]{download_status_bar, upload_status_bar, force_chunk_reset_button, refresh_smartproxy_button, unfreeze_transferences_button, global_speed_down_label, global_speed_up_label, down_remtime_label, up_remtime_label, close_all_finished_down_button, close_all_finished_up_button, pause_all_down_button, pause_all_up_button}) {
+            for (JComponent c : new JComponent[]{download_status_bar, upload_status_bar, unfreeze_transferences_button, global_speed_down_label, global_speed_up_label, down_remtime_label, up_remtime_label, close_all_finished_down_button, close_all_finished_up_button, pause_all_down_button, pause_all_up_button}) {
 
                 c.setVisible(false);
             }
@@ -524,6 +524,8 @@ public final class MainPanelView extends javax.swing.JFrame {
             // can route through the new `refresh_smartproxy_list_now` bundle
             // entry, matching the pattern used by force_chunk_reset_button.
             refresh_smartproxy_button.setToolTipText(I18n.tr("ui.smartproxy.refresh_now.tooltip"));
+            force_chunk_reset_button.setEnabled(false);
+            refresh_smartproxy_button.setEnabled(MainPanel.isUse_smart_proxy());
 
             download_status_bar.setMinimum(0);
             upload_status_bar.setMinimum(0);
@@ -1538,8 +1540,7 @@ public final class MainPanelView extends javax.swing.JFrame {
                     _main_panel.setMega_proxy_server(null);
                 }
 
-                force_chunk_reset_button.setVisible(MainPanel.isUse_smart_proxy());
-                refresh_smartproxy_button.setVisible(MainPanel.isUse_smart_proxy());
+                refresh_smartproxy_button.setEnabled(MainPanel.isUse_smart_proxy());
 
                 if (MainPanel.isUse_smart_proxy()) {
 
