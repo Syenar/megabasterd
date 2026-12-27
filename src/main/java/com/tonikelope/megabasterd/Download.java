@@ -1243,6 +1243,7 @@ public class Download implements Transference, Runnable, SecureSingleThreadNotif
             getMain_panel().getDownload_manager().getScroll_panel().remove(getView());
 
             getMain_panel().getDownload_manager().getScroll_panel().add(getView());
+            getMain_panel().getDownload_manager()._reorderScrollPanel();
         });
 
         getMain_panel().getDownload_manager().secureNotify();

@@ -1149,6 +1149,7 @@ public class Upload implements Transference, Runnable, SecureSingleThreadNotifia
             getMain_panel().getUpload_manager().getScroll_panel().remove(getView());
 
             getMain_panel().getUpload_manager().getScroll_panel().add(getView());
+            getMain_panel().getUpload_manager()._reorderScrollPanel();
 
             getMain_panel().getUpload_manager().secureNotify();
         });

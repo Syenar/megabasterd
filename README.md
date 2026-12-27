@@ -36,12 +36,12 @@ For fresh listings every time, with no popup and no automatic saving, leave **bo
 
 ## Download and run
 
-On 64-bit Windows, download **MegaBasterd-Syenar-8.71-Windows-x64-Setup.exe** from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). Close MegaBasterd before installing.
+On 64-bit Windows, download **MegaBasterd-Syenar-8.72-Windows-x64-Setup.exe** from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). Close MegaBasterd before installing.
 
-For the cross-platform Java build, download `MegaBasterd-8.71-jar-with-dependencies.jar` from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). It includes its Java dependencies and runs with Java 8 or later:
+For the cross-platform Java build, download `MegaBasterd-8.72-jar-with-dependencies.jar` from the [latest release](https://github.com/Syenar/megabasterd/releases/latest). It includes its Java dependencies and runs with Java 8 or later:
 
 ```text
-java -jar MegaBasterd-8.71-jar-with-dependencies.jar
+java -jar MegaBasterd-8.72-jar-with-dependencies.jar
 ```
 
 The release includes a SHA-256 checksum. Source code for each release is available in its tag and GitHub source archives.

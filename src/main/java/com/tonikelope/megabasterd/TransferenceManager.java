@@ -383,12 +383,16 @@ abstract public class TransferenceManager implements Runnable, SecureSingleThrea
         secureNotify();
     }
 
-    private void _reorderScrollPanel() {
-
-        ArrayList<Transference> desired = new ArrayList<>(getTransference_waitstart_queue());
-        desired.addAll(getTransference_finished_queue());
-
+    void _reorderScrollPanel() {
         MiscTools.GUIRun(() -> {
+            // Display the scheduling order from the top down. Running rows
+            // must be included or moving waiting rows to index zero pushes
+            // the active transfers below them.
+            ArrayList<Transference> desired = new ArrayList<>(getTransference_running_list());
+            desired.addAll(getTransference_waitstart_queue());
+            desired.addAll(getTransference_waitstart_aux_queue());
+            desired.addAll(getTransference_provision_queue());
+            desired.addAll(getTransference_finished_queue());
             Component panel = (Component) getScroll_panel();
             if (panel == null) {
                 return;
@@ -528,6 +532,7 @@ abstract public class TransferenceManager implements Runnable, SecureSingleThrea
         _transference_running_list.add(transference);
 
         transference.start();
+        _reorderScrollPanel();
     }
 
     public void pauseAll() {
