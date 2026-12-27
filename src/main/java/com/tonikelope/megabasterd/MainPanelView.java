@@ -1607,9 +1607,19 @@ public final class MainPanelView extends javax.swing.JFrame {
                         || (accountEnabled && !java.util.Objects.equals(account, _main_panel.getMega_account_down()))) {
                     return;
                 }
+                DownloadManager manager = _main_panel.getDownload_manager();
+                for (java.util.concurrent.ConcurrentLinkedQueue<Transference> queue : java.util.List.of(
+                        manager.getTransference_provision_queue(), manager.getTransference_waitstart_aux_queue(),
+                        manager.getTransference_waitstart_queue())) {
+                    for (Transference transfer : queue) {
+                        if (transfer instanceof Download) {
+                            ((Download) transfer).setQueuedAccount(session);
+                        }
+                    }
+                }
                 for (Transference transfer : _main_panel.getDownload_manager().getTransference_running_list()) {
                     if (transfer instanceof Download) {
-                        ((Download) transfer).useAccountOnNextRetry(session);
+                        ((Download) transfer).switchAccount(session);
                     }
                 }
                 for (Transference transfer : _main_panel.getDownload_manager().getTransference_finished_queue()) {

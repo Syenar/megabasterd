@@ -160,8 +160,9 @@ public class Download implements Transference, Runnable, SecureSingleThreadNotif
     private String _status_error;
     private final ConcurrentLinkedQueue<Long> _rejectedChunkIds;
     private volatile long _last_chunk_id_dispatched;
-    private final MegaAPI _ma;
+    private volatile MegaAPI _ma;
     private volatile MegaAPI _retry_account;
+    private volatile boolean _switch_account_requested;
     private volatile boolean _canceled;
     private volatile boolean _turbo;
     private volatile boolean _closed;
@@ -531,6 +532,9 @@ public class Download implements Transference, Runnable, SecureSingleThreadNotif
             getView().resume();
 
             _main_panel.getDownload_manager().setPaused_all(false);
+            if (_retry_account != null && _retry_account != _ma) {
+                switchAccount(_retry_account);
+            }
 
         } else {
 
@@ -549,7 +553,19 @@ public class Download implements Transference, Runnable, SecureSingleThreadNotif
     @Override
     public void restart() {
         MegaAPI account = _retry_account;
-        enqueueRestart(new Download(this, account != null ? account : _ma));
+        Download replacement = new Download(this, account != null ? account : _ma);
+        if (_switch_account_requested) {
+            // The old workers have drained. Keep the database row and partial
+            // file while replacing the transfer with its new session.
+            DownloadManager manager = getMain_panel().getDownload_manager();
+            manager.getTransference_running_list().remove(this);
+            finalizeTotals();
+            MiscTools.GUIRun(() -> manager.getScroll_panel().remove(getView()));
+            manager.getTransference_provision_queue().add(replacement);
+            manager.secureNotify();
+        } else {
+            enqueueRestart(replacement);
+        }
     }
 
     private void enqueueRestart(Download new_download) {
@@ -570,12 +586,31 @@ public class Download implements Transference, Runnable, SecureSingleThreadNotif
         }
     }
 
-    /** Keep active transfers running and use the new session on their next retry. */
-    public void useAccountOnNextRetry(MegaAPI account) {
+    /** Switch an active transfer after its workers have stopped and closed the file. */
+    public void switchAccount(MegaAPI account) {
         _retry_account = account;
+        if (_switch_account_requested || _closed || _canceled || _exit || _finalizing || isPaused()) {
+            return;
+        }
+        if (_provision_ok) {
+            _switch_account_requested = true;
+            _status_error = "Switching MEGA account session";
+            _auto_retry_on_error = true;
+            stopDownloader();
+            return;
+        }
+        // Provisioning has not completed, so no transfer workers use this
+        // session yet. Subsequent requests should use the selected session.
+        _ma = account;
         for (ChunkDownloader worker : getChunkworkers()) {
             worker.wakeFromBackoff();
         }
+    }
+
+    /** Update a transfer that is still waiting for its first start. */
+    public void setQueuedAccount(MegaAPI account) {
+        _ma = account;
+        _retry_account = account;
     }
 
     /**
@@ -1162,7 +1197,9 @@ public class Download implements Transference, Runnable, SecureSingleThreadNotif
             }
         }
 
-        if (_file != null && !getView().isKeepTempFileSelected()) {
+        boolean switchingAccount = _switch_account_requested && !_canceled
+                && !_closed && !global_cancel && !_main_panel.isExit();
+        if (_file != null && !switchingAccount && !getView().isKeepTempFileSelected()) {
             _file.delete();
 
             if (getChunkmanager() != null) {
@@ -1183,7 +1220,7 @@ public class Download implements Transference, Runnable, SecureSingleThreadNotif
             }
         }
 
-        if ((_status_error == null && !_canceled) || global_cancel || !_auto_retry_on_error) {
+        if (!switchingAccount && ((_status_error == null && !_canceled) || global_cancel || !_auto_retry_on_error)) {
 
             try {
                 deleteDownload(_url);
@@ -1191,6 +1228,11 @@ public class Download implements Transference, Runnable, SecureSingleThreadNotif
                 LOG.log(SEVERE, null, ex);
             }
 
+        }
+
+        if (switchingAccount) {
+            _tryRestart();
+            return;
         }
 
         getMain_panel().getDownload_manager().getTransference_running_list().remove(this);
@@ -1533,8 +1575,8 @@ public class Download implements Transference, Runnable, SecureSingleThreadNotif
                         _last_download_url = download_url;
 
                     } else {
-
-                        error = true;
+                        // Use the same bounded backoff as URL request failures.
+                        throw new IOException("MEGA download URL could not be reached");
                     }
 
                 } catch (Exception ex) {

@@ -1378,6 +1378,7 @@ public class MiscTools {
         String current_smart_proxy = null;
 
         boolean smart_proxy_socks = false;
+        int attempts = 0;
 
         ArrayList<String> excluded_proxy_list = new ArrayList<>();
 
@@ -1480,6 +1481,11 @@ public class MiscTools {
                     }
                 }
 
+                con.setConnectTimeout(current_smart_proxy != null && proxy_manager != null
+                        ? proxy_manager.getProxy_timeout() : 15000);
+                con.setReadTimeout(current_smart_proxy != null && proxy_manager != null
+                        ? proxy_manager.getProxy_timeout() * 2 : 30000);
+
                 if (current_smart_proxy != null && proxy_manager != null) {
                     con.setConnectTimeout(proxy_manager.getProxy_timeout());
                     con.setReadTimeout(proxy_manager.getProxy_timeout() * 2);
@@ -1499,7 +1505,10 @@ public class MiscTools {
                 }
 
             } catch (Exception ex) {
-                Logger.getLogger(MiscTools.class.getName()).log(Level.SEVERE, ex.getMessage());
+                http_status = 0;
+                http_error = 0;
+                Logger.getLogger(MiscTools.class.getName()).log(Level.FINE,
+                        "Download URL connection failed: {0}", ex.getMessage());
             } finally {
 
                 if (con != null) {
@@ -1508,9 +1517,11 @@ public class MiscTools {
 
             }
 
-        } while (http_error == 509);
+        } while (http_error == 509 && MainPanel.isUse_smart_proxy()
+                && !MainPanel.isUse_proxy() && ++attempts < 3);
 
-        return http_status != 403;
+        // Let the chunk worker handle quota responses and its normal backoff.
+        return http_status == 200 || http_status == 206 || http_status == 509;
     }
 
     /**
@@ -1939,7 +1950,9 @@ public class MiscTools {
 
                         }
 
-                        if (old_ma.getQuota() == null) {
+                        Long[] quota = !unserialization_error && old_ma.getSid() != null
+                                ? old_ma.getQuota() : null;
+                        if (quota == null || quota[0] == null || quota[1] == null) {
 
                             unserialization_error = true;
 

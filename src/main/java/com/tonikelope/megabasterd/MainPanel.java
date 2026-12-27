@@ -67,10 +67,10 @@ import javax.swing.UIManager;
 public final class MainPanel {
 
     // Numeric application version; keep PROFILE_VERSION stable to preserve user data.
-    public static final String VERSION = "8.70";
+    public static final String VERSION = "8.71";
     // Keep this stable across releases so upgrades reuse the same settings and queue.
     public static String PROFILE_VERSION = "8.61-settings.1";
-    public static final String RELEASE_VERSION = "8.70";
+    public static final String RELEASE_VERSION = "8.71";
     public static final boolean FORCE_SMART_PROXY = false; //TRUE FOR DEBUGING SMART PROXY
     public static final int THROTTLE_SLICE_SIZE = 16 * 1024;
     public static final int DEFAULT_BYTE_BUFFER_SIZE = 16 * 1024;
@@ -567,11 +567,14 @@ public final class MainPanel {
                 //    discarded on javaw / Windows).
                 java.util.logging.FileHandler fh = new java.util.logging.FileHandler(debug_path, true);
                 fh.setEncoding("UTF-8");
-                fh.setLevel(Level.ALL);
+                fh.setLevel(Level.FINE);
                 fh.setFormatter(new java.util.logging.SimpleFormatter());
 
                 java.util.logging.Logger root = java.util.logging.Logger.getLogger("");
-                root.setLevel(Level.ALL);
+                // Swing and AWT emit extremely verbose FINEST events. Enabling
+                // ALL globally can fill the disk while the debug tab repaints.
+                root.setLevel(Level.INFO);
+                Logger.getLogger("com.tonikelope.megabasterd").setLevel(Level.FINE);
                 root.addHandler(fh);
 
                 // Lower the ConsoleHandler level so important stuff still shows

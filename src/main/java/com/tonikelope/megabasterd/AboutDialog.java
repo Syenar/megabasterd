@@ -5,7 +5,7 @@
 | |  | |  __/ (_| | (_| | |_) | (_| \__ \ ||  __/ | | (_| |
 |_|  |_|\___|\__, |\__,_|_.__/ \__,_|___/\__\___|_|  \__,_|
              |___/                                         
-© Perpetrated by tonikelope since 2016
+Â© Perpetrated by tonikelope since 2016
  */
 package com.tonikelope.megabasterd;
 
@@ -41,10 +41,6 @@ public class AboutDialog extends javax.swing.JDialog {
 
             translateLabels(this);
 
-            if (MainPanel.getNew_version() != null) {
-                mcdown_url_button.setEnabled(true);
-            }
-
             pack();
         });
     }
@@ -62,7 +58,6 @@ public class AboutDialog extends javax.swing.JDialog {
         made_in_spain_label = new javax.swing.JLabel();
         subtitle_label = new javax.swing.JLabel();
         mc_logo_label = new javax.swing.JLabel();
-        mcdown_url_button = new javax.swing.JButton();
         author_webpage_label = new javax.swing.JLabel();
         mb_label = new javax.swing.JLabel();
         check_version_button = new javax.swing.JButton();
@@ -137,17 +132,6 @@ public class AboutDialog extends javax.swing.JDialog {
             }
         });
 
-        mcdown_url_button.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
-        mcdown_url_button.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/icons8-copy-to-clipboard-30.png"))); // NOI18N
-        mcdown_url_button.setText("Download latest version");
-        mcdown_url_button.setDoubleBuffered(true);
-        mcdown_url_button.setEnabled(false);
-        mcdown_url_button.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                mcdown_url_buttonActionPerformed(evt);
-            }
-        });
-
         author_webpage_label.setFont(new java.awt.Font("Dialog", 0, 18)); // NOI18N
         author_webpage_label.setForeground(new java.awt.Color(102, 102, 102));
         author_webpage_label.setText("Originally created by Tonikelope. Fork maintained by Syenar.");
@@ -176,7 +160,7 @@ public class AboutDialog extends javax.swing.JDialog {
 
         check_version_button.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         check_version_button.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/icons8-restart-30.png"))); // NOI18N
-        check_version_button.setText("Check version");
+        check_version_button.setText("Check for updates");
         check_version_button.setDoubleBuffered(true);
         check_version_button.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -267,8 +251,6 @@ public class AboutDialog extends javax.swing.JDialog {
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(title_label, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(mcdown_url_button)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(check_version_button))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addComponent(made_in_spain_label)
@@ -295,7 +277,6 @@ public class AboutDialog extends javax.swing.JDialog {
                     .addGroup(layout.createSequentialGroup()
                         .addGap(9, 9, 9)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(mcdown_url_button)
                             .addComponent(check_version_button))))
                 .addGap(18, 18, 18)
                 .addComponent(subtitle_label)
@@ -319,22 +300,16 @@ public class AboutDialog extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void mcdown_url_buttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mcdown_url_buttonActionPerformed
-
-        checkForUpdate(true);
-    }//GEN-LAST:event_mcdown_url_buttonActionPerformed
-
     private void check_version_buttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_check_version_buttonActionPerformed
 
-        checkForUpdate(false);
+        checkForUpdate();
     }//GEN-LAST:event_check_version_buttonActionPerformed
 
-    private void checkForUpdate(boolean offerInstall) {
+    private void checkForUpdate() {
 
         String old_check_version_button_text = check_version_button.getText();
 
         check_version_button.setEnabled(false);
-        mcdown_url_button.setEnabled(false);
         check_version_button.setText(LabelTranslatorSingleton.getInstance().translate("Checking, please wait..."));
         pack();
 
@@ -345,7 +320,7 @@ public class AboutDialog extends javax.swing.JDialog {
                 release = app.checkForkUpdate();
             } catch (java.io.IOException ex) {
                 MiscTools.GUIRun(() -> {
-                    finishUpdateCheck(old_check_version_button_text, MainPanel.getNew_version() != null);
+                    finishUpdateCheck(old_check_version_button_text);
                     if (isDisplayable()) {
                         JOptionPane.showMessageDialog(this, I18n.tr("ui.about.update_check_failed"));
                     }
@@ -354,24 +329,21 @@ public class AboutDialog extends javax.swing.JDialog {
             }
 
             MiscTools.GUIRun(() -> {
-                finishUpdateCheck(old_check_version_button_text, release != null);
+                finishUpdateCheck(old_check_version_button_text);
                 if (!isDisplayable()) {
                     return;
                 }
                 if (release == null) {
                     JOptionPane.showMessageDialog(this,
                             LabelTranslatorSingleton.getInstance().translate("You have the latest version ;)"));
-                } else if (offerInstall) {
-                    app.offerForkUpdate(this, release);
                 } else {
-                    JOptionPane.showMessageDialog(this, I18n.tr("ui.update.available", release.version));
+                    app.offerForkUpdate(this, release);
                 }
             });
         });
     }
 
-    private void finishUpdateCheck(String buttonText, boolean updateAvailable) {
-        mcdown_url_button.setEnabled(updateAvailable);
+    private void finishUpdateCheck(String buttonText) {
         check_version_button.setText(buttonText);
         check_version_button.setEnabled(true);
         if (isDisplayable()) {
@@ -459,7 +431,6 @@ public class AboutDialog extends javax.swing.JDialog {
     private javax.swing.JLabel made_in_spain_label;
     private javax.swing.JLabel mb_label;
     private javax.swing.JLabel mc_logo_label;
-    private javax.swing.JButton mcdown_url_button;
     private javax.swing.JLabel subtitle_label;
     private javax.swing.JLabel title_label;
     // End of variables declaration//GEN-END:variables
