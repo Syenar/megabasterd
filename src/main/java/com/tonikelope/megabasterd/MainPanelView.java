@@ -1431,6 +1431,8 @@ public final class MainPanelView extends javax.swing.JFrame {
 
     private void settings_menuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_settings_menuActionPerformed
 
+        boolean previousAccountEnabled = _main_panel.isUse_mega_account_down();
+        String previousAccount = _main_panel.getMega_account_down();
         SettingsDialog dialog = new SettingsDialog(this, true);
 
         dialog.setLocationRelativeTo(this);
@@ -1468,6 +1470,13 @@ public final class MainPanelView extends javax.swing.JFrame {
                 _main_panel.byebye(true);
             } else {
                 _main_panel.loadUserSettings();
+
+                boolean accountEnabled = _main_panel.isUse_mega_account_down();
+                String account = _main_panel.getMega_account_down();
+                if (previousAccountEnabled != accountEnabled
+                        || (accountEnabled && !java.util.Objects.equals(previousAccount, account))) {
+                    retryStalledDownloadsWithAccount(accountEnabled, account);
+                }
 
                 if (_main_panel.isLimit_download_speed()) {
 
@@ -1571,6 +1580,46 @@ public final class MainPanelView extends javax.swing.JFrame {
 
         }
     }//GEN-LAST:event_settings_menuActionPerformed
+
+    private void retryStalledDownloadsWithAccount(boolean accountEnabled, String account) {
+        THREAD_POOL.execute(() -> {
+            MegaAPI session;
+            if (accountEnabled) {
+                if (account == null || !_main_panel.getMega_accounts().containsKey(account)) {
+                    return;
+                }
+                try {
+                    session = checkMegaAccountLoginAndShowMasterPassDialog(_main_panel, this, account);
+                } catch (Exception ex) {
+                    LOG.log(Level.WARNING, "Could not sign in to the selected MEGA account", ex);
+                    return;
+                }
+                if (session == null) {
+                    return;
+                }
+            } else {
+                session = new MegaAPI();
+            }
+
+            MiscTools.GUIRun(() -> {
+                // The user may have changed the setting again during login.
+                if (_main_panel.isUse_mega_account_down() != accountEnabled
+                        || (accountEnabled && !java.util.Objects.equals(account, _main_panel.getMega_account_down()))) {
+                    return;
+                }
+                for (Transference transfer : _main_panel.getDownload_manager().getTransference_running_list()) {
+                    if (transfer instanceof Download) {
+                        ((Download) transfer).useAccountOnNextRetry(session);
+                    }
+                }
+                for (Transference transfer : _main_panel.getDownload_manager().getTransference_finished_queue()) {
+                    if (transfer instanceof Download) {
+                        ((Download) transfer).retryWithAccount(session);
+                    }
+                }
+            });
+        });
+    }
 
     private void hide_tray_menuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_hide_tray_menuActionPerformed
 

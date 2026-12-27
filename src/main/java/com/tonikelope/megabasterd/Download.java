@@ -161,6 +161,7 @@ public class Download implements Transference, Runnable, SecureSingleThreadNotif
     private final ConcurrentLinkedQueue<Long> _rejectedChunkIds;
     private volatile long _last_chunk_id_dispatched;
     private final MegaAPI _ma;
+    private volatile MegaAPI _retry_account;
     private volatile boolean _canceled;
     private volatile boolean _turbo;
     private volatile boolean _closed;
@@ -226,10 +227,14 @@ public class Download implements Transference, Runnable, SecureSingleThreadNotif
     }
 
     public Download(Download download) {
+        this(download, download.getMa());
+    }
+
+    private Download(Download download, MegaAPI account) {
 
         _priority = download.isPriority();
         _paused_workers = 0;
-        _ma = download.getMa();
+        _ma = account;
         _last_chunk_id_dispatched = 0L;
         _canceled = false;
         _status_error = null;
@@ -543,14 +548,34 @@ public class Download implements Transference, Runnable, SecureSingleThreadNotif
 
     @Override
     public void restart() {
+        MegaAPI account = _retry_account;
+        enqueueRestart(new Download(this, account != null ? account : _ma));
+    }
 
-        Download new_download = new Download(this);
+    private void enqueueRestart(Download new_download) {
 
         getMain_panel().getDownload_manager().getTransference_remove_queue().add(this);
 
         getMain_panel().getDownload_manager().getTransference_provision_queue().add(new_download);
 
         getMain_panel().getDownload_manager().secureNotify();
+    }
+
+    /** Retry an automatically retryable failure using the newly selected session. */
+    public void retryWithAccount(MegaAPI account) {
+        _retry_account = account;
+        if (_status_error != null && !_canceled && !_closed && _auto_retry_on_error
+                && _restart_triggered.compareAndSet(false, true)) {
+            enqueueRestart(new Download(this, account));
+        }
+    }
+
+    /** Keep active transfers running and use the new session on their next retry. */
+    public void useAccountOnNextRetry(MegaAPI account) {
+        _retry_account = account;
+        for (ChunkDownloader worker : getChunkworkers()) {
+            worker.wakeFromBackoff();
+        }
     }
 
     /**
