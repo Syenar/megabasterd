@@ -1290,6 +1290,17 @@ public class MiscTools {
 
     }
 
+    static ArrayList<String> findMegaLinks(String data) {
+
+        String clean_data = MiscTools.newMegaLinks2Legacy(data);
+
+        ArrayList<String> links = findAllRegex("(?:https?|mega)://[^\r\n]+(#[^\r\n!]*?)?![^\r\n!]+![^\\?\r\n/]+", clean_data, 0);
+
+        links.addAll(findAllRegex("mega://e(n|l)c[^\r\n]+", clean_data, 0));
+
+        return links;
+    }
+
     public static String extractMegaLinksFromString(String data) {
 
         String res = "";
@@ -1300,40 +1311,19 @@ public class MiscTools {
                 data = extensionURL2NormalLink(data);
             }
 
-            ArrayList<String> links = new ArrayList<>();
+            java.util.LinkedHashSet<String> links = new java.util.LinkedHashSet<>();
+
+            for (Base64LinkDecoder.Block block : Base64LinkDecoder.findBlocks(data)) {
+                links.addAll(block.links);
+            }
+
             String url_decoded;
             try {
                 url_decoded = URLDecoder.decode(data, "UTF-8");
             } catch (Exception ex) {
                 url_decoded = data;
             }
-            ArrayList<String> base64_chunks = findAllRegex("[A-Za-z0-9+/_-]+=*", url_decoded, 0);
-            if (!base64_chunks.isEmpty()) {
-
-                for (String chunk : base64_chunks) {
-
-                    try {
-
-                        String clean_data = MiscTools.newMegaLinks2Legacy(new String(Base64.getDecoder().decode(chunk), java.nio.charset.StandardCharsets.UTF_8));
-
-                        String decoded = MiscTools.findFirstRegex("(?:https?|mega)://[^\r\n]+(#[^\r\n!]*?)?![^\r\n!]+![^\\?\r\n/]+", clean_data, 0);
-
-                        if (decoded != null) {
-                            links.add(decoded);
-                        }
-
-                    } catch (Exception e) {
-                    };
-                }
-            }
-            try {
-                url_decoded = URLDecoder.decode(data, "UTF-8");
-            } catch (Exception ex) {
-                url_decoded = data;
-            }
-            String clean_data = MiscTools.newMegaLinks2Legacy(url_decoded);
-            links.addAll(findAllRegex("(?:https?|mega)://[^\r\n]+(#[^\r\n!]*?)?![^\r\n!]+![^\\?\r\n/]+", clean_data, 0));
-            links.addAll(findAllRegex("mega://e(n|l)c[^\r\n]+", clean_data, 0));
+            links.addAll(findMegaLinks(url_decoded));
             res = links.stream().map((s) -> s + "\n").reduce(res, String::concat);
         }
 
@@ -1342,27 +1332,27 @@ public class MiscTools {
 
     public static String extractFirstMegaLinkFromString(String data) {
 
-        String res = "";
-
-        if (data != null) {
-
-            try {
-                String clean_data = MiscTools.newMegaLinks2Legacy(URLDecoder.decode(data, "UTF-8"));
-
-                ArrayList<String> links = findAllRegex("(?:https?|mega)://[^\r\n]+(#[^\r\n!]*?)?![^\r\n!]+![^\\?\r\n/]+", clean_data, 0);
-
-                links.addAll(findAllRegex("mega://e(n|l)c[^\r\n]+", clean_data, 0));
-
-                if (links.size() > 0) {
-
-                    res = links.get(0);
-                }
-            } catch (UnsupportedEncodingException ex) {
-                Logger.getLogger(MiscTools.class.getName()).log(Level.SEVERE, ex.getMessage());
-            }
+        if (data == null) {
+            return "";
         }
 
-        return res;
+        String url_decoded;
+
+        try {
+            url_decoded = URLDecoder.decode(data, "UTF-8");
+        } catch (Exception ex) {
+            url_decoded = data;
+        }
+
+        ArrayList<String> links = findMegaLinks(url_decoded);
+
+        if (!links.isEmpty()) {
+            return links.get(0);
+        }
+
+        java.util.List<Base64LinkDecoder.Block> blocks = Base64LinkDecoder.findBlocks(data);
+
+        return blocks.isEmpty() ? "" : blocks.get(0).links.get(0);
     }
 
     public static boolean checkMegaDownloadUrl(String string_url) {

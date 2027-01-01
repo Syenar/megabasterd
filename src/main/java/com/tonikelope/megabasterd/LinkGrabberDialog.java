@@ -552,7 +552,8 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
 
     private void scheduleAvailabilityCheck() {
         final int generation = ++_availability_generation;
-        final String[] links = links_textarea.getText().split("\\R", -1);
+        final String links_text = links_textarea.getText();
+        final String[] links = links_text.split("\\R", -1);
 
         _availability_statuses = new String[links.length];
         StringBuilder initialMarks = new StringBuilder("<html>");
@@ -563,28 +564,28 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
         availability_label.setText(initialMarks.toString());
 
         THREAD_POOL.execute(() -> {
+            // Base64 lines are checked by the links they hide. A block wrapped
+            // over several lines gets the same mark on each of them.
+            final java.util.Map<Integer, Base64LinkDecoder.Block> encoded = new java.util.HashMap<>();
+            final java.util.Map<Base64LinkDecoder.Block, Boolean> encoded_results = new java.util.HashMap<>();
+            for (Base64LinkDecoder.Block block : Base64LinkDecoder.findBlocks(links_text)) {
+                for (int i = block.first_line; i <= block.last_line; i++) {
+                    encoded.put(i, block);
+                }
+            }
+
             for (int i = 0; i < links.length; i++) {
                 final int line = i;
                 final String link = links[i].trim();
                 if (link.isEmpty()) {
                     continue;
                 }
-                boolean available = false;
-                try {
-                    String normalized = newMegaLinks2Legacy(link);
-                    if (findFirstRegex("#F!([^!]+)!([^\\r\\n]+)", normalized, 0) != null) {
-                        available = FolderLinkDialog.validateFolderLink(_main_panel.getView(), normalized);
-                    } else {
-                    String candidate = findFirstRegex("(?:https?|mega)://[^\\r\\n]+(#[^\\r\\n!]*?)?![^\\r\\n!]+![^\\?\\r\\n/]+", normalized, 0);
-                    available = candidate != null && hasValidLinkMetadata(candidate);
-                    }
-                } catch (Exception ex) {
-                    LOG.log(Level.FINE, "Link availability check failed", ex);
-                }
-                final boolean result = available;
+                final Base64LinkDecoder.Block block = encoded.get(i);
+                final boolean available = block == null ? isLinkAvailable(link)
+                        : encoded_results.computeIfAbsent(block, b -> b.links.stream().allMatch(this::isLinkAvailable));
                 MiscTools.GUIRun(() -> {
                     if (generation != _availability_generation) return;
-                    _availability_statuses[line] = result ? "available" : "unavailable";
+                    _availability_statuses[line] = available ? "available" : "unavailable";
                     String[] currentLines = links_textarea.getText().split("\\R", -1);
                     StringBuilder marks = new StringBuilder("<html>");
                     for (int j = 0; j < currentLines.length; j++) {
@@ -598,6 +599,20 @@ public class LinkGrabberDialog extends javax.swing.JDialog implements ClipboardC
                 });
             }
         });
+    }
+
+    private boolean isLinkAvailable(String link) {
+        try {
+            String normalized = newMegaLinks2Legacy(link);
+            if (findFirstRegex("#F!([^!]+)!([^\\r\\n]+)", normalized, 0) != null) {
+                return FolderLinkDialog.validateFolderLink(_main_panel.getView(), normalized);
+            }
+            String candidate = findFirstRegex("(?:https?|mega)://[^\\r\\n]+(#[^\\r\\n!]*?)?![^\\r\\n!]+![^\\?\\r\\n/]+", normalized, 0);
+            return candidate != null && hasValidLinkMetadata(candidate);
+        } catch (Exception ex) {
+            LOG.log(Level.FINE, "Link availability check failed", ex);
+            return false;
+        }
     }
 
     /**

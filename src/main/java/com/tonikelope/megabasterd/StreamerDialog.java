@@ -204,7 +204,12 @@ public class StreamerDialog extends javax.swing.JDialog implements ClipboardChan
 
                 String stream_link = null;
 
-                String link = URLDecoder.decode(original_link_textfield.getText(), "UTF-8").trim();
+                String original_link = original_link_textfield.getText().trim();
+
+                // No scheme: it may be a Base64-encoded link.
+                String encoded_link = original_link.contains("://") ? "" : extractFirstMegaLinkFromString(original_link);
+
+                String link = encoded_link.isEmpty() ? URLDecoder.decode(original_link, "UTF-8").trim() : encoded_link;
 
                 if (link.length() > 0) {
 
